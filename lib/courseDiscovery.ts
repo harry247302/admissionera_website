@@ -1,3 +1,5 @@
+import { normalizeCourseDetail } from "@/lib/courseNormalizer";
+
 export type CourseLevel =
   | "After 10th"
   | "After 12th"
@@ -714,6 +716,7 @@ export type CourseDetail = {
   attendanceMode: string;
   language: string;
   currency: string;
+  duration: string;
   status: string;
   universityName: string;
   universityCode: string;
@@ -858,83 +861,7 @@ export function mapApiCourseSummaryToDiscovery(row: ApiCourseSummary, index = 0)
 }
 
 export function mapApiCourseToDetail(row: Record<string, unknown> = {}): CourseDetail {
-  const faqs = Array.isArray(row.faqs) ? (row.faqs as CourseFaq[]) : [];
-  const paragraphs = Array.isArray(row.course_content_paragraphs)
-    ? (row.course_content_paragraphs as CourseContentParagraph[])
-    : [];
-  const rawTables = Array.isArray(row.specialization_content_tables)
-    ? row.specialization_content_tables
-    : Array.isArray(row.course_content_tables)
-      ? row.course_content_tables
-      : [];
-
-  const tables: CourseContentTable[] = (rawTables as Array<Record<string, unknown>>).map((table) => ({
-    id: String(table.id || cryptoRandom()),
-    title: String(table.title || "Content Table"),
-    sort_order: Number(table.sort_order) || 0,
-    rows: (Array.isArray(table.rows) ? table.rows : []).map((rowItem: Record<string, unknown>, index: number) => {
-      const contentRaw = rowItem.content;
-      const content =
-        typeof contentRaw === "string"
-          ? (() => {
-            try { return JSON.parse(contentRaw) as Record<string, string>; }
-            catch { return {}; }
-          })()
-          : ((contentRaw || {}) as Record<string, string>);
-      return {
-        id: String(rowItem.id || `${index}`),
-        label: String(rowItem.label || ""),
-        content,
-        sort_order: Number(rowItem.sort_order) || index,
-      };
-    }),
-  }));
-
-  const specializations: CourseSpecialization[] = (
-    Array.isArray(row.specializations) ? (row.specializations as Array<Record<string, unknown>>) : []
-  )
-    .filter((spec) => spec && (spec.name || spec.uuid))
-    .map((spec) => ({
-      id: String(spec.id ?? spec.uuid ?? ""),
-      uuid: String(spec.uuid || ""),
-      name: String(spec.name || ""),
-      slug: String(spec.slug || ""),
-      code: String(spec.code || ""),
-      shortName: String(spec.short_name || spec.shortName || ""),
-      description: String(spec.description || ""),
-    }));
-
-  return {
-    id: String(row.uuid || row.id || ""),
-    slug: String(row.slug || ""),
-    name: String(row.name || row.degree || row.code || "Untitled Course"),
-    code: String(row.code || ""),
-    degree: String(row.degree || ""),
-    level: formatLabel(String(row.level || "")) || String(row.level || ""),
-    description: String(row.description || ""),
-    overview: String(row.overview || ""),
-    eligibility: String(row.eligibility || ""),
-    curriculum: String(row.curriculum || ""),
-    careerOpportunities: String(row.careerOpportunities || row.career_opportunities || ""),
-    department: String(row.department || ""),
-    faculty: String(row.faculty || ""),
-    studyMode: formatLabel(String(row.studyMode || row.study_mode || "")) || "",
-    attendanceMode: formatLabel(String(row.attendanceMode || row.attendance_mode || "")) || "",
-    language: String(row.language || ""),
-    currency: String(row.currency || "INR"),
-    status: String(row.status || (row.is_active === false ? "INACTIVE" : "ACTIVE")),
-    universityName: String(row.universityName || row.university_name || ""),
-    universityCode: String(row.universityCode || row.university_code || ""),
-    banner: String(row.banner || row.cover || row.image || row.hero_image || ""),
-    faqs: faqs.filter((faq) => faq?.is_active !== false),
-    paragraphs: [...paragraphs].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
-    tables: [...tables].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)),
-    specializations,
-  };
-}
-
-function cryptoRandom() {
-  return `tmp-${Math.random().toString(36).slice(2)}`;
+  return normalizeCourseDetail(row);
 }
 
 function payloadRows(payload: unknown): unknown[] {
