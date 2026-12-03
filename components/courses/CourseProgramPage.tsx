@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type {
   CourseDetail,
@@ -9,17 +8,18 @@ import type {
   CourseContentParagraph,
   CourseSpecialization,
 } from "@/lib/courseDiscovery";
-import { resolveMediaUrl } from "@/lib/universities";
 
 // ─── Color tokens ─────────────────────────────────────────────────────────────
 const C = {
-  primary: "#94143C",
-  dark: "#4A1028",
-  light: "#FFF5F7",
-  border: "#EAE5E8",
-  text: "#171421",
-  muted: "#6B6578",
+  primary: "#7B1FA2",
+  accent: "#E91E8C",
+  dark: "#2A0A4A",
+  light: "#F6EEFB",
+  border: "#E4D4F0",
+  text: "#1E1233",
+  muted: "#5E5473",
 };
+const GRAD = `linear-gradient(135deg, #2A0A4A 0%, #6A1B9A 55%, #C2185B 100%)`;
 
 // ─── Icon paths (heroicons outline) ───────────────────────────────────────────
 const ICON = {
@@ -315,10 +315,10 @@ function buildSections(course: CourseDetail): PageSection[] {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 function SectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h2 className="flex min-w-0 items-start gap-2 text-[1.15rem] font-extrabold leading-snug tracking-tight text-[#171421] sm:items-center sm:gap-3 sm:text-[1.3rem] lg:text-2xl">
+    <h2 className="flex min-w-0 items-center gap-2 text-[1.25rem] font-extrabold leading-snug tracking-tight sm:text-[1.5rem]" style={{ color: C.primary }}>
       <span
-        className="mt-1 inline-block h-5 w-1 shrink-0 rounded-full sm:mt-0 sm:h-6"
-        style={{ background: C.primary }}
+        className="inline-block h-6 w-1.5 shrink-0 -skew-x-[20deg] rounded-sm sm:h-7"
+        style={{ background: C.accent }}
         aria-hidden
       />
       <span className="min-w-0 break-words">{children}</span>
@@ -328,11 +328,9 @@ function SectionHeading({ children }: { children: ReactNode }) {
 
 function SectionCard({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-36 sm:scroll-mt-40">
-      <div className="rounded-2xl border bg-white p-4 sm:p-6" style={{ borderColor: C.border }}>
-        <SectionHeading>{title}</SectionHeading>
-        <div className="mt-4">{children}</div>
-      </div>
+    <section id={id} className="scroll-mt-24">
+      <SectionHeading>{title}</SectionHeading>
+      <div className="mt-3 text-[14px] leading-7 sm:text-[15px]" style={{ color: C.text }}>{children}</div>
     </section>
   );
 }
@@ -444,211 +442,134 @@ function SpecializationsSection({
   course: CourseDetail;
 }) {
   const base = course.slug || course.id;
+  const th = "px-3 py-3 text-left text-sm font-bold text-white sm:px-4";
   return (
-    <SectionCard id={section.id} title={section.label}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {course.specializations.map((spec: CourseSpecialization) => {
-          const target = spec.slug || spec.uuid || spec.id;
-          const body = (
-            <>
-              <div className="flex items-start gap-3">
-                <span
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                  style={{ background: `${C.primary}18`, color: C.primary }}
-                >
-                  <Ico d={ICON.sparkles} className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="break-words text-[14px] font-extrabold leading-snug" style={{ color: C.text }}>
-                    {spec.name}
-                  </p>
-                  {(spec.shortName || spec.code) && (
-                    <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: C.muted }}>
-                      {[spec.shortName, spec.code].filter(Boolean).join(" · ")}
-                    </p>
-                  )}
-                </div>
-              </div>
-              {stripTags(spec.description) && (
-                <p className="mt-3 line-clamp-3 text-[13px] leading-6" style={{ color: C.muted }}>
-                  {stripTags(spec.description)}
-                </p>
-              )}
-              {target && base && (
-                <span className="mt-3 inline-block text-[13px] font-bold" style={{ color: C.primary }}>
-                  View details →
-                </span>
-              )}
-            </>
-          );
-          const cls = "block min-w-0 rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md";
-          return target && base ? (
-            <Link
-              key={spec.id || spec.uuid}
-              href={`/courses/${encodeURIComponent(base)}/${encodeURIComponent(target)}`}
-              className={cls}
-              style={{ borderColor: C.border, background: C.light }}
-            >
-              {body}
-            </Link>
-          ) : (
-            <div key={spec.id || spec.name} className={cls} style={{ borderColor: C.border, background: C.light }}>
-              {body}
-            </div>
-          );
-        })}
+    <SectionCard id={section.id} title="Popular Specializations">
+      <div className="overflow-hidden rounded-xl border" style={{ borderColor: C.border }}>
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr style={{ background: GRAD }}>
+                <th className={`${th} w-14 text-center`}>No.</th>
+                <th className={th}>Specializations</th>
+                <th className={`${th} text-center`}>Know More</th>
+              </tr>
+            </thead>
+            <tbody>
+              {course.specializations.map((spec: CourseSpecialization, i: number) => {
+                const target = spec.slug || spec.uuid || spec.id;
+                return (
+                  <tr key={spec.id || spec.uuid || spec.name} style={{ background: i % 2 ? C.light : "white" }}>
+                    <td className="px-3 py-2.5 text-center font-bold sm:px-4">{i + 1}</td>
+                    <td className="px-3 py-2.5 font-semibold sm:px-4" style={{ color: C.text }}>
+                      {spec.name}
+                      {(spec.shortName || spec.code) && (
+                        <span className="ml-2 text-[11px] font-semibold uppercase" style={{ color: C.muted }}>
+                          {[spec.shortName, spec.code].filter(Boolean).join(" · ")}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2.5 text-center sm:px-4">
+                      {target && base ? (
+                        <Link
+                          href={`/courses/${encodeURIComponent(base)}/${encodeURIComponent(target)}`}
+                          className="inline-flex items-center rounded-full px-4 py-1.5 text-xs font-bold text-white transition hover:opacity-90"
+                          style={{ background: C.accent }}
+                        >
+                          Know More ›
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </SectionCard>
   );
 }
 
-// ─── Hero ─────────────────────────────────────────────────────────────────────
 function CourseHero({ course, facts }: { course: CourseDetail; facts: Fact[] }) {
-  const banner = resolveMediaUrl(course.banner) || "/hero/slide-2.png";
   const about = course.description || course.overview || "";
   const lead = firstSentence(stripTags(about));
   const displayTitle = course.code
     ? course.name.replace(new RegExp(`\\s*\\(${course.code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`), "").trim()
     : course.name;
-  const codeHighlight = course.code ? `(${course.code})` : "";
-  const badge = [course.studyMode, course.attendanceMode].filter(Boolean).join(" · ") || course.level || course.degree;
-  const heroKeys = ["degree", "level", "studyMode", "attendanceMode", "duration", "language"];
+  const words = displayTitle.split(" ");
+  const first = words[0];
+  const rest = words.slice(1).join(" ");
+  const heroKeys = ["duration", "studyMode", "level", "degree", "language"];
   const heroFacts = heroKeys
     .map((k) => facts.find((f) => f.key === k))
-    .filter((f): f is Fact => Boolean(f));
-  const bannerTag = course.department || course.faculty;
+    .filter((f): f is Fact => Boolean(f))
+    .slice(0, 4);
+  const labelOf: Record<string, string> = { level: "Course Level", duration: "Duration", studyMode: "Available In",degree: "Eligibility" };
 
   return (
-    <section
-      className="relative overflow-hidden text-white"
-      style={{ background: `linear-gradient(135deg, ${C.dark} 0%, ${C.primary} 60%, #c0244f 100%)` }}
-    >
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-10" style={{ background: "white" }} aria-hidden />
-      <div className="pointer-events-none absolute -bottom-16 right-[30%] h-48 w-48 rounded-full opacity-10" style={{ background: "white" }} aria-hidden />
-
-      <div className="era-shell relative py-6 sm:py-8 lg:py-10">
-        <nav className="mb-4 flex min-w-0 flex-wrap items-center gap-1.5 text-[12px] text-white/70 sm:mb-5 sm:text-[13px]" aria-label="Breadcrumb">
-          <Link href="/" className="shrink-0 transition hover:text-white">Home</Link>
+    <section className="relative overflow-hidden text-white" style={{ background: `url(/hero/course-hero-bg.webp) right center/cover no-repeat, ${C.dark}` }}>
+      <div className="era-shell relative py-6 sm:py-8">
+        <nav className="mb-3 flex min-w-0 flex-wrap items-center gap-1.5 text-[12px] text-white/70" aria-label="Breadcrumb">
+          <Link href="/" className="transition hover:text-white">Home</Link>
           <span aria-hidden>›</span>
-          <Link href="/programs" className="shrink-0 transition hover:text-white">Courses</Link>
+          <Link href="/programs" className="transition hover:text-white">Courses</Link>
           <span aria-hidden>›</span>
           <span className="min-w-0 truncate font-semibold text-white">{shortLabel(course)}</span>
         </nav>
 
-        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,420px)] lg:gap-10">
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(260px,1fr)]">
           <div className="min-w-0">
-            {badge && (
-              <span
-                className="mb-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest"
-                style={{ background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)" }}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />
-                {badge}
+            <h1 className="flex items-center gap-3 break-words text-[2rem] font-extrabold leading-[1.1] tracking-tight sm:text-[2.75rem] lg:text-[3.25rem]">
+              {/* <span className="h-10 w-1.5 shrink-0 -skew-x-[20deg] rounded-sm sm:h-14" style={{ background: C.accent }} aria-hidden /> */}
+              <span>
+                {first}  {rest}
+                {/* </span>} */}
               </span>
-            )}
-
-            <h1 className="break-words text-[1.6rem] font-extrabold leading-[1.15] tracking-[-0.03em] text-white sm:text-[2.2rem] lg:text-[2.75rem]">
-              {displayTitle}{" "}
-              {codeHighlight && <span style={{ color: "#fbbf24" }}>{codeHighlight}</span>}
             </h1>
-
-            {lead && (
-              <p className="mt-3 max-w-xl text-[14px] leading-6 text-white/80 sm:mt-4 sm:text-[15px] sm:leading-7">{lead}</p>
-            )}
+            {/* {course.degree && <p className="mt-2 text-lg font-bold sm:text-xl">{course.degree}</p>}
+            {lead && <p className="mt-3 max-w-xl text-[14px] leading-6 text-white/85">{lead}</p>} */}
 
             {heroFacts.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[13px] font-medium text-white/90">
-                {heroFacts.map((f) => (
-                  <span key={f.key} className="inline-flex items-center gap-2" title={f.label}>
-                    <Ico d={f.icon} className="h-4 w-4 text-white/70" />
-                    {f.value}
-                  </span>
+              <div className="mt-6 grid grid-cols-2 gap-y-4 sm:grid-cols-4">
+                {heroFacts.map((f, i) => (
+                  <div key={f.key} className={`flex flex-col items-center px-2 text-center ${i > 0 ? "sm:border-l sm:border-white/25" : ""}`}>
+                    <Ico d={f.icon} className="h-7 w-7 text-white" />
+                    <p className="mt-1 text-[12px] font-bold">{labelOf[f.key] || f.label}</p>
+                    <p className="text-[12px] text-white/85">{f.value}</p>
+                  </div>
                 ))}
               </div>
             )}
 
-            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/tools/course-finder"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-bold transition hover:-translate-y-0.5 sm:w-auto"
-                style={{ color: C.primary }}
+                className="inline-flex min-h-11 items-center justify-center rounded-full px-7 text-sm font-bold text-white transition hover:-translate-y-0.5"
+                style={{ background: C.accent }}
               >
                 Apply Now →
               </Link>
               <Link
                 href="/tools/course-finder"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20 sm:w-auto"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/50 bg-white/10 px-7 text-sm font-bold text-white transition hover:bg-white/20"
               >
-                <Ico d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" className="h-4 w-4" />
                 Download Brochure
               </Link>
             </div>
           </div>
 
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl sm:rounded-[1.5rem] lg:aspect-auto lg:h-[360px]">
-            <Image
-              src={banner}
-              alt={course.name}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 420px"
-              className="object-cover object-top"
-              unoptimized={banner.startsWith("http")}
-            />
-            {bannerTag && (
-              <div
-                className="absolute left-4 top-4 inline-flex max-w-[85%] items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold text-white shadow-lg backdrop-blur-sm"
-                style={{ background: "rgba(74,16,40,0.85)" }}
-              >
-                <Ico d={ICON.building} className="h-4 w-4 shrink-0" />
-                <span className="truncate">{bannerTag}</span>
-              </div>
-            )}
-            <div
-              className="absolute inset-x-0 bottom-0 h-24"
-              style={{ background: `linear-gradient(to top, ${C.dark}, transparent)` }}
-              aria-hidden
-            />
-          </div>
+          <div className="hidden min-h-[300px] lg:block" aria-hidden />
         </div>
       </div>
     </section>
   );
 }
 
-// ─── Course Navigation Tabs ───────────────────────────────────────────────────
-function CourseNavigation({ items, activeSection }: { items: PageSection[]; activeSection: string }) {
-  if (items.length < 1) return null;
-  return (
-    <nav
-      className="sticky top-[64px] z-30 w-full border-b bg-white/95 shadow-sm backdrop-blur-md sm:top-[72px] lg:top-[78px]"
-      style={{ borderColor: C.border }}
-      aria-label="Course sections"
-    >
-      <div className="era-shell">
-        <div className="-mx-1 flex overflow-x-auto [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden">
-          {items.map((tab) => {
-            const active = activeSection === tab.id;
-            return (
-              <a
-                key={tab.id}
-                href={`#${tab.id}`}
-                className="relative flex shrink-0 snap-start items-center gap-1.5 whitespace-nowrap px-3 py-3 text-[13px] font-semibold transition sm:gap-2 sm:px-5 sm:py-4 sm:text-sm"
-                style={{
-                  color: active ? C.primary : C.muted,
-                  background: active ? C.light : "transparent",
-                  borderBottom: active ? `2px solid ${C.primary}` : "2px solid transparent",
-                }}
-              >
-                <Ico d={tab.icon} className="h-4 w-4" />
-                {tab.label}
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </nav>
-  );
+function CourseNavigation(_: { items: PageSection[]; activeSection: string }) {
+  return null;
 }
 
 // ─── Enquiry form ─────────────────────────────────────────────────────────────
@@ -764,48 +685,47 @@ function AdmissionForm({ courseName, courseId }: { courseName: string; courseId:
   );
 }
 
-// ─── Course Highlights sidebar ────────────────────────────────────────────────
 function CourseHighlights({ facts }: { facts: Fact[] }) {
   if (!facts.length) return null;
   return (
-    <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: C.border, background: C.light }}>
-      <h3 className="mb-4 text-base font-extrabold" style={{ color: C.text }}>Course Highlights</h3>
-      <ul className="space-y-3">
-        {facts.map((row) => (
-          <li key={row.key} className="flex min-w-0 items-start gap-3 text-sm sm:items-center">
-            <span
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-              style={{ background: `${C.primary}18`, color: C.primary }}
-            >
-              <Ico d={row.icon} className="h-4 w-4" />
-            </span>
-            <span className="w-[5.5rem] shrink-0 font-medium sm:w-[6.5rem]" style={{ color: C.muted }}>{row.label}</span>
-            <span className="min-w-0 break-words font-semibold sm:ml-auto sm:text-right" style={{ color: C.text }}>{row.value}</span>
-          </li>
+    <section id="overview-table" className="scroll-mt-24">
+      <SectionHeading>Course Overview</SectionHeading>
+      <div className="mt-3 overflow-hidden rounded-xl border" style={{ borderColor: C.primary }}>
+        {facts.map((row, i) => (
+          <div
+            key={row.key}
+            className="grid grid-cols-[130px_1fr] sm:grid-cols-[220px_1fr]"
+            style={{ borderTop: i ? `1px solid ${C.border}` : undefined }}
+          >
+            <div className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white sm:px-4" style={{ background: C.primary }}>
+              <Ico d={row.icon} className="h-4 w-4 shrink-0" />
+              {row.label}
+            </div>
+            <div className="break-words bg-white px-3 py-2.5 text-sm sm:px-4" style={{ color: C.text }}>{row.value}</div>
+          </div>
         ))}
-      </ul>
-    </div>
+      </div>
+    </section>
   );
 }
 
-// ─── Career Opportunities sidebar ────────────────────────────────────────────
 function CareerSidebar({ roles }: { roles: string[] }) {
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? roles : roles.slice(0, 8);
 
   return (
-    <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: C.border }}>
-      <h3 className="mb-4 text-base font-extrabold" style={{ color: C.text }}>Career Opportunities</h3>
-      <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+    <div>
+      <SectionHeading>Career Scope</SectionHeading>
+      <div className="mt-3 grid grid-cols-1 gap-2.5 min-[400px]:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {visible.map((role, i) => (
           <div
             key={`${role}-${i}`}
-            className="flex items-center gap-2.5 rounded-xl p-2.5 text-[13px] font-semibold"
-            style={{ background: C.light, color: C.text }}
+            className="flex items-center gap-2.5 rounded-xl border p-3 text-[13px] font-semibold"
+            style={{ background: C.light, borderColor: C.border, color: C.text }}
           >
             <span
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-              style={{ background: `${C.primary}18`, color: C.primary }}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white"
+              style={{ background: C.primary }}
             >
               <Ico d={CAREER_ICONS[i % CAREER_ICONS.length]} className="h-4 w-4" />
             </span>
@@ -817,8 +737,8 @@ function CareerSidebar({ roles }: { roles: string[] }) {
         <button
           type="button"
           onClick={() => setShowAll((s) => !s)}
-          className="mt-4 w-full text-sm font-bold transition hover:underline"
-          style={{ color: C.primary }}
+          className="mt-4 text-sm font-bold transition hover:underline"
+          style={{ color: C.accent }}
         >
           {showAll ? "Show less ↑" : "View More Opportunities →"}
         </button>
@@ -877,6 +797,54 @@ function BurgundyFAQ({ faqs }: { faqs: CourseDetail["faqs"] }) {
   );
 }
 
+// ─── Admission process steps ──────────────────────────────────────────────────
+const ADMISSION_STEPS = [
+  { label: "Choose Program & Specialization", icon: ICON.list },
+  { label: "Check Eligibility", icon: "M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" },
+  { label: "Fill Online Application", icon: ICON.monitor },
+  { label: "Upload Documents", icon: "M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" },
+  { label: "Pay Program Fee", icon: "M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" },
+  { label: "Get Admission Confirmation", icon: "m4.5 12.75 6 6 9-13.5" },
+];
+
+function AdmissionProcess() {
+  return (
+    <section id="admission-process" className="scroll-mt-24">
+      <SectionHeading>Admission Process</SectionHeading>
+      <p className="mt-3 text-[14px] leading-7 sm:text-[15px]" style={{ color: C.text }}>
+        The admission process is simple and fully online. Choose your preferred program and specialization, check the
+        eligibility criteria, fill out the online application, upload the required documents and pay the program fee.
+        Once your application is verified, your admission confirmation is issued.
+      </p>
+      <div
+        className="mt-4 grid grid-cols-2 gap-x-2 gap-y-5 rounded-2xl p-4 sm:grid-cols-3 lg:flex lg:items-start lg:justify-between lg:gap-0"
+        style={{ background: `linear-gradient(90deg, ${C.light}, #FBF3FF)` }}
+      >
+        {ADMISSION_STEPS.map((step, i) => (
+          <div key={step.label} className="flex items-start lg:flex-1">
+            <div className="flex flex-1 flex-col items-center text-center">
+              <span
+                className="inline-flex h-14 w-14 items-center justify-center rounded-full text-white shadow-md"
+                style={{ background: `linear-gradient(135deg, #A21CAF, ${C.primary})` }}
+              >
+                <Ico d={step.icon} className="h-7 w-7" />
+              </span>
+              <p className="mt-2 max-w-[8rem] text-[12px] font-extrabold leading-tight sm:text-[13px]" style={{ color: C.text }}>
+                {step.label}
+              </p>
+            </div>
+            {i < ADMISSION_STEPS.length - 1 && (
+              <span className="mt-4 hidden shrink-0 text-2xl font-black lg:block" style={{ color: C.accent }} aria-hidden>
+                ›
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export function CourseProgramPage({ course }: { course: CourseDetail }) {
   const facts = useMemo(() => buildFacts(course), [course]);
@@ -905,85 +873,97 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
     return () => observers.forEach((o) => o.disconnect());
   }, [sectionKey]);
 
+  const renderSection = (section: PageSection) => {
+    switch (section.kind) {
+      case "content":
+        return <ContentSection key={section.id} section={section} />;
+      case "table":
+        return <TableSection key={section.id} section={section} />;
+      case "specializations":
+        return <SpecializationsSection key={section.id} section={section} course={course} />;
+      case "faqs":
+        return (
+          <SectionCard key={section.id} id={section.id} title="Frequently Asked Questions">
+            <BurgundyFAQ faqs={activeFaqs} />
+          </SectionCard>
+        );
+    }
+  };
+
   return (
-    <main id="main" style={{ background: "#F9F9FB", color: C.text }}>
+    <main id="main" style={{ background: "#FFFFFF", color: C.text }}>
       <CourseHero course={course} facts={facts} />
-      <CourseNavigation items={sections} activeSection={activeSection} />
 
-      <div className="era-shell py-5 sm:py-8 lg:py-10">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,320px)] lg:gap-7 xl:grid-cols-[minmax(0,1fr)_360px]">
-          {/* ════════ LEFT COLUMN ════════ */}
-          <div className="order-2 min-w-0 space-y-6 sm:space-y-10 lg:order-1">
-            {/* {facts.length > 0 && (
-              <section>
-                <div className="rounded-2xl border bg-white p-4 sm:p-6" style={{ borderColor: C.border }}>
-                  <SectionHeading>Key Features of {shortLabel(course)}</SectionHeading>
-                  <div className="mt-5">
-                    <FeatureCards facts={facts} />
-                  </div>
-                </div>
-              </section>
-            )} */}
+      <div className="era-shell grid gap-6 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(280px,320px)] lg:gap-7 xl:grid-cols-[minmax(0,1fr)_360px]">
+       <div className="order-2 min-w-0 space-y-8 sm:space-y-10 lg:order-1">
+        {sections.slice(0, 1).map((section) => renderSection(section))}
 
-            {sections.map((section) => {
-              switch (section.kind) {
-                case "content":
-                  return <ContentSection key={section.id} section={section} />;
-                case "table":
-                  return <TableSection key={section.id} section={section} />;
-                case "specializations":
-                  return <SpecializationsSection key={section.id} section={section} course={course} />;
-                case "faqs":
-                  return (
-                    <SectionCard key={section.id} id={section.id} title="Frequently Asked Questions">
-                      <BurgundyFAQ faqs={activeFaqs} />
-                    </SectionCard>
-                  );
-              }
-            })}
-          </div>
+        <CourseHighlights facts={facts} />
 
-          {/* ════════ RIGHT SIDEBAR ════════ */}
-          <aside className="order-1 space-y-5 lg:sticky lg:top-[168px] lg:order-2 lg:self-start">
-            <AdmissionForm courseName={course.name} courseId={course.id} />
-            <CourseHighlights facts={facts} />
-            {careerRoles.length > 0 && (
-              <section id="careers" className="scroll-mt-36 sm:scroll-mt-40">
-                <CareerSidebar roles={careerRoles} />
-              </section>
-            )}
-          </aside>
-        </div>
+        <AdmissionProcess />
+
+        {sections.slice(1).map((section) => renderSection(section))}
+
+       </div>
+
+        <aside className="order-1 space-y-5 lg:sticky lg:top-24 lg:order-2 lg:self-start">
+          <AdmissionForm courseName={course.name} courseId={course.id} />
+          {facts.length > 0 && (
+            <div className="rounded-2xl border p-4 sm:p-5" style={{ borderColor: C.border, background: C.light }}>
+              <h3 className="mb-4 text-base font-extrabold" style={{ color: C.primary }}>Course Highlights</h3>
+              <ul className="space-y-3">
+                {facts.map((row) => (
+                  <li key={row.key} className="flex min-w-0 items-center gap-3 text-sm">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white" style={{ background: C.primary }}>
+                      <Ico d={row.icon} className="h-4 w-4" />
+                    </span>
+                    <span className="w-[5.5rem] shrink-0 font-medium" style={{ color: C.muted }}>{row.label}</span>
+                    <span className="min-w-0 break-words text-right font-semibold sm:ml-auto" style={{ color: C.text }}>{row.value}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {careerRoles.length > 0 && (
+            <section id="careers" className="scroll-mt-24 rounded-2xl border p-4 sm:p-5" style={{ borderColor: C.border }}>
+              <CareerSidebar roles={careerRoles} />
+            </section>
+          )}
+        </aside>
       </div>
 
       {/* ── Bottom CTA ── */}
-      <section
-        className="relative overflow-hidden py-10 text-white sm:py-14"
-        style={{ background: `linear-gradient(135deg, ${C.dark} 0%, ${C.primary} 60%, #c0244f 100%)` }}
-      >
-        <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full opacity-10" style={{ background: "white" }} aria-hidden />
-        <div className="pointer-events-none absolute -bottom-10 right-0 h-40 w-40 rounded-full opacity-10" style={{ background: "white" }} aria-hidden />
-        <div className="era-shell relative flex flex-col items-stretch gap-5 text-center sm:items-center sm:gap-6 sm:flex-row sm:justify-between sm:text-left">
-          <div className="min-w-0">
-            <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 sm:h-14 sm:w-14">
-              <Ico d={ICON.degree} className="h-7 w-7 text-white" />
+      <div className="era-shell pb-8">
+        <div
+          className="flex flex-col items-center gap-5 rounded-2xl px-5 py-5 text-white lg:flex-row lg:justify-between"
+          style={{ background: GRAD }}
+        >
+          <div className="flex items-center gap-4">
+            <Ico d={ICON.degree} className="h-12 w-12 shrink-0" />
+            <div>
+              <p className="text-sm font-semibold">Get Expert Guidance for</p>
+              <h2 className="text-xl font-extrabold sm:text-2xl" style={{ color: "#FFC928" }}>
+                {course.name} Admission
+              </h2>
             </div>
-            <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl lg:text-3xl">
-              Ready to Start Your {shortLabel(course)} Journey?
-            </h2>
-            <p className="mt-2 max-w-xl text-[14px] text-white/80 sm:text-base">
-              Get expert guidance, compare universities and apply for {course.name} today!
-            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-4 text-center text-[12px] font-semibold">
+            {["Free Counselling", "University Selection", "Admission Support"].map((t) => (
+              <div key={t} className="flex flex-col items-center gap-1 border-white/25 px-2 lg:border-l">
+                <CheckCircleIco className="h-6 w-6" />
+                {t}
+              </div>
+            ))}
           </div>
           <Link
             href="/tools/course-finder"
-            className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-8 text-sm font-extrabold transition hover:-translate-y-0.5 hover:shadow-lg sm:w-auto"
-            style={{ color: C.primary }}
+            className="inline-flex min-h-12 items-center justify-center rounded-full px-8 text-sm font-extrabold text-white transition hover:-translate-y-0.5"
+            style={{ background: C.accent }}
           >
             Apply Now →
           </Link>
         </div>
-      </section>
+      </div>
     </main>
   );
 }
