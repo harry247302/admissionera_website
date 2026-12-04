@@ -1432,44 +1432,44 @@ function RegularVsOnlineTable({ universityName }: { universityName: string }) {
         </h2>
       </div> */}
 
-<div className="overflow-x-auto rounded-[10px] border border-[#E4D8F2] bg-white shadow-sm">
-  <table className="w-full  border-collapse text-left text-sm">
-    <thead>
-      <tr className="border-b border-[#E4D8F2] bg-[#F4EEFB]">
-        <th className="w-[22%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
-          Parameters
-        </th>
-        <th className="w-[39%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
-          Regular University Degree (On-Campus)
-        </th>
-        <th className="bg-[#5B21B6] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
-          Online University Degree
-        </th>
-      </tr>
-    </thead>
+      <div className="overflow-x-auto rounded-[10px] border border-[#E4D8F2] bg-white shadow-sm">
+        <table className="w-full  border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-[#E4D8F2] bg-[#F4EEFB]">
+              <th className="w-[22%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
+                Parameters
+              </th>
+              <th className="w-[39%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
+                Regular University Degree (On-Campus)
+              </th>
+              <th className="bg-[#5B21B6] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
+                Online University Degree
+              </th>
+            </tr>
+          </thead>
 
-    <tbody className="divide-y divide-[#EEE6F7]">
-      {COMPARISON_ROWS.map((row) => (
-        <tr key={row.label} className="">
-          <td className="px-5 py-4 align-top font-semibold text-[#2A2140]">
-            <span className="inline-flex text-[12px] items-center gap-2.5">
-              <span className="flex shrink-0 items-center justify-center rounded-md bg-[#F4EEFB]">
-                <row.Icon className="h-4 w-4 text-[#5B21B6]" />
-              </span>
-              {row.label}
-            </span>
-          </td>
-          <td className="px-5 py-4 align-top text-[12px] leading-relaxed text-[#6B6480]">
-            {row.regular}
-          </td>
-          <td className="bg-[#FAF7FD] px-5 py-4 text-[12px] align-top font-medium leading-relaxed text-[#2A2140] group-hover:bg-[#F4EEFB]">
-            {row.online}
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
+          <tbody className="divide-y divide-[#EEE6F7]">
+            {COMPARISON_ROWS.map((row) => (
+              <tr key={row.label} className="">
+                <td className="px-5 py-4 align-top font-semibold text-[#2A2140]">
+                  <span className="inline-flex text-[12px] items-center gap-2.5">
+                    <span className="flex shrink-0 items-center justify-center rounded-md bg-[#F4EEFB]">
+                      <row.Icon className="h-4 w-4 text-[#5B21B6]" />
+                    </span>
+                    {row.label}
+                  </span>
+                </td>
+                <td className="px-5 py-4 align-top text-[12px] leading-relaxed text-[#6B6480]">
+                  {row.regular}
+                </td>
+                <td className="bg-[#FAF7FD] px-5 py-4 text-[12px] align-top font-medium leading-relaxed text-[#2A2140] group-hover:bg-[#F4EEFB]">
+                  {row.online}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
