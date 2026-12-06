@@ -1,26 +1,8 @@
 import Link from "next/link";
 import { FAQAccordion } from "@/components/courses/CourseContentBlocks";
 import { Icon } from "@/components/courses/specialization/icons";
-import {
-  SectionTabs,
-  ShareSaveActions,
-  type SectionTab,
-} from "@/components/courses/specialization/SpecializationClient";
-import {
-  BenefitCard,
-  Breadcrumbs,
-  buttonStyles,
-  CtaBanner,
-  Eyebrow,
-  HighlightsCard,
-  InfoCard,
-  StatsStrip,
-  TechIllustration,
-  type Fact,
-  type Tone,
-} from "@/components/courses/specialization/SpecializationSections";
+import { ShareSaveActions } from "@/components/courses/specialization/SpecializationClient";
 import type { CourseFaq } from "@/lib/courseDiscovery";
-import type { IconName } from "@/components/courses/specialization/icons";
 import {
   excerpt,
   formatSpecializationDuration,
@@ -41,36 +23,10 @@ export type SpecializationCourseContext = {
   faqs?: CourseFaq[];
 };
 
-const TABS: SectionTab[] = [
-  { id: "overview", label: "Overview" },
-  { id: "curriculum", label: "Curriculum" },
-  { id: "eligibility", label: "Eligibility" },
-  { id: "admission", label: "Admission Process" },
-  { id: "careers", label: "Career Opportunities" },
-  { id: "faqs", label: "FAQs" },
-];
-
-const BENEFITS: { icon: IconName; title: string; text: string; tone: Tone }[] = [
-  { icon: "laptop", title: "Industry-Relevant Skills", text: "Build in-demand technical and practical skills alongside your degree.", tone: "blue" },
-  { icon: "user", title: "Flexible Learning", text: "Study from anywhere at your own pace while managing other commitments.", tone: "violet" },
-  { icon: "trendingUp", title: "Career Growth", text: "Open doors to a wide range of roles across the technology sector.", tone: "green" },
-  { icon: "wallet", title: "Affordable Education", text: "Online delivery helps keep overall learning costs manageable.", tone: "amber" },
-];
+type Fact = { icon: "calendar" | "fileText" | "graduationCap" | "monitor"; label: string; value: string };
 
 function programLabel(course: SpecializationCourseContext) {
   return course.code || course.name || "Courses";
-}
-
-function CounsellorNote({ topic, href }: { topic: string; href: string }) {
-  return (
-    <p>
-      Official {topic} details for this specialization haven’t been published yet.{" "}
-      <Link href={href} className="font-semibold text-[#4F20C9] underline-offset-4 hover:underline">
-        Talk to a counsellor
-      </Link>{" "}
-      for up-to-date, university-verified information.
-    </p>
-  );
 }
 
 export function SpecializationDetailPage({
@@ -92,13 +48,26 @@ export function SpecializationDetailPage({
   const isOnline = /online/i.test(course.studyMode || "");
   const modeValue = isOnline ? "Online" : course.studyMode;
 
+  const used = new Set<string>();
+  const fromParagraph = (pattern: RegExp) => {
+    const match = spec.paragraphs.find((p) => !used.has(p.id) && pattern.test(p.title));
+    if (match) used.add(match.id);
+    return match?.content ?? "";
+  };
+  const paraOverview = fromParagraph(/^about|overview/i);
+  const paraEligibility = fromParagraph(/eligib/i);
+  const paraAdmission = fromParagraph(/admission/i);
+  const paraCareers = fromParagraph(/career/i);
+  const extraParagraphs = spec.paragraphs.filter((p) => !used.has(p.id));
+
   const description =
     spec.description ||
+    excerpt(paraOverview, 220) ||
     `Build a strong foundation with the ${spec.name} programme. Learn industry-relevant skills, gain practical knowledge and prepare for a successful career.`;
-  const overview = spec.overview || spec.description || htmlToText(course.overview);
-  const eligibility = spec.eligibility || htmlToText(course.eligibility);
-  const careers = spec.careerOpportunities || htmlToText(course.careerOpportunities);
-  const curriculum = htmlToText(course.curriculum);
+  const overview = spec.overview || spec.description || paraOverview || htmlToText(course.overview);
+  const eligibility = spec.eligibility || paraEligibility || htmlToText(course.eligibility);
+  const admission = spec.admissionRequirements || paraAdmission;
+  const careers = spec.careerOpportunities || paraCareers || htmlToText(course.careerOpportunities);
   const faqs = course.faqs ?? [];
 
   const candidateFacts: Array<Fact | null> = [
@@ -109,196 +78,208 @@ export function SpecializationDetailPage({
   ];
   const facts = candidateFacts.filter((fact): fact is Fact => fact !== null);
 
-  const highlights: Fact[] = [
-    ...facts.map((fact) => ({ ...fact, label: fact.label.replace("Program ", "").replace("Learning ", "") })),
-    ...(isOnline ? [{ icon: "clock" as const, label: "Learning", value: "Flexible" }] : []),
+
+
+  const benefits = fromParagraph(/benefit/i);
+  const extras = extraParagraphs.filter((p) => p.id !== spec.paragraphs.find((x) => x.content === benefits)?.id);
+  const overviewTables = spec.tables;
+  const fallbackRows = facts.map((f) => ({ id: f.label, label: f.label, value: f.value }));
+
+  const steps: { icon: "fileText" | "user" | "laptop" | "wallet" | "check" | "bookOpen"; label: string }[] = [
+    { icon: "bookOpen", label: "Choose Program & Specialization" },
+    { icon: "user", label: "Check Eligibility" },
+    { icon: "laptop", label: "Fill Online Application" },
+    { icon: "fileText", label: "Upload Documents" },
+    { icon: "wallet", label: "Pay Program Fee" },
+    { icon: "check", label: "Get Admission Confirmation" },
   ];
 
-  const infoCards = [
-    {
-      id: "curriculum",
-      icon: "bookOpen" as const,
-      title: "Curriculum",
-      tone: "blue" as const,
-      content: curriculum,
-      summary: curriculum ? excerpt(curriculum) : `Explore the syllabus structure of ${spec.name}.`,
-      fallback: <CounsellorNote topic="curriculum" href={enquireHref} />,
-    },
-    {
-      id: "eligibility",
-      icon: "user" as const,
-      title: "Eligibility",
-      tone: "violet" as const,
-      content: eligibility,
-      summary: eligibility ? excerpt(eligibility) : `Check the eligibility criteria to apply for ${spec.name}.`,
-      fallback: <CounsellorNote topic="eligibility" href={enquireHref} />,
-    },
-    {
-      id: "admission",
-      icon: "clipboard" as const,
-      title: "Admission Process",
-      tone: "green" as const,
-      content: spec.admissionRequirements,
-      summary: spec.admissionRequirements
-        ? excerpt(spec.admissionRequirements)
-        : "Understand the documents and steps required to begin your learning journey.",
-      fallback: <CounsellorNote topic="admission" href={enquireHref} />,
-    },
-    {
-      id: "careers",
-      icon: "briefcase" as const,
-      title: "Career Opportunities",
-      tone: "amber" as const,
-      content: careers,
-      summary: careers ? excerpt(careers) : `Discover career paths after completing ${parent}.`,
-      fallback: <CounsellorNote topic="career" href={enquireHref} />,
-    },
-  ];
+  const Heading = ({ children, id }: { children: React.ReactNode; id?: string }) => (
+    <h2 id={id} className="flex items-center gap-2 text-2xl font-extrabold tracking-[-0.02em] text-[#4A148C] sm:text-[1.75rem]">
+      <span aria-hidden className="inline-block h-7 w-1.5 -skew-x-[20deg] rounded-sm bg-[#E91E63]" />
+      {children}
+    </h2>
+  );
+  const Body = ({ children }: { children: React.ReactNode }) => (
+    <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#2B2250]">{children}</p>
+  );
+  const labelCell = "bg-gradient-to-r from-[#4A148C] to-[#6A1B9A] px-5 py-3 font-semibold text-white";
 
   return (
     <main id="main" className="bg-white text-[#14123A]">
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#F7F5FF] via-white to-[#EFEAFF]">
-        <div className="pointer-events-none absolute -left-24 top-24 h-72 w-72 rounded-full bg-[#E4DBFF]/60 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-[#D9CCFF]/40 blur-3xl" aria-hidden />
-
-        <div className="era-shell relative pb-20 pt-5 sm:pb-24">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Breadcrumbs
-              items={[
-                { label: "Home", href: "/" },
-                { label: parent, href: courseHref },
-                { label: "Specializations", href: `${courseHref}#specializations` },
-                { label: spec.name },
-              ]}
-            />
-            <div className="hidden sm:block">
-              <ShareSaveActions id={spec.uuid || spec.id} title={spec.name} />
-            </div>
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#3B0B73] via-[#5B1491] to-[#8E24AA] text-white">
+        <div className="pointer-events-none absolute -right-20 -top-10 h-96 w-96 rounded-full bg-[#E91E63]/30 blur-3xl" aria-hidden />
+        <div className="era-shell relative pb-8 pt-8">
+          <div className="flex items-center justify-between gap-3 text-xs text-white/80">
+            <Link href={courseHref} className="hover:underline">← {parent}</Link>
+            <ShareSaveActions id={spec.uuid || spec.id} title={spec.name} />
           </div>
-
-          <div className="mt-8 grid items-center gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="mt-4 grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-              {spec.code ? (
-                <span className="inline-flex rounded-full bg-[#E9E2FF] px-3 py-1 text-xs font-bold tracking-wide text-[#4F20C9]">
-                  {spec.code}
+              <h1 className="flex items-start gap-3 text-4xl font-extrabold leading-tight sm:text-5xl">
+                <span aria-hidden className="mt-1 inline-block h-10 w-1.5 -skew-x-[20deg] rounded-sm bg-[#E91E63]" />
+                <span>
+                  <span className="block text-[#FFD54F]">{spec.name}</span>
                 </span>
-              ) : null}
-              <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-[#14123A] sm:text-5xl lg:text-[3.25rem]">
-                {spec.name}
               </h1>
-              <p className="mt-4 max-w-xl text-[15px] leading-7 text-[#5D5A80] sm:text-base">{description}</p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <Link href={enquireHref} className={buttonStyles.primary}>
-                  Apply Now
-                  <Icon name="arrowRight" className="h-4 w-4" />
+              {spec.code ? <p className="mt-2 text-lg font-semibold">{course.name || parent} · {spec.code}</p> : null}
+              <p className="mt-3 max-w-xl text-sm leading-6 text-white/90 sm:text-base">{description}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href={enquireHref} className="rounded-full bg-[#E91E63] px-6 py-3 text-sm font-bold text-white shadow-lg hover:bg-[#D81B60]">
+                  Apply Now →
                 </Link>
-                <Link href={enquireHref} className={buttonStyles.secondary}>
-                  <Icon name="headset" className="h-4 w-4" />
+                <Link href={enquireHref} className="rounded-full border border-white/50 px-6 py-3 text-sm font-bold text-white hover:bg-white/10">
                   Talk to Counsellor
                 </Link>
               </div>
-              <div className="mt-5 sm:hidden">
-                <ShareSaveActions id={spec.uuid || spec.id} title={spec.name} />
-              </div>
             </div>
-            <TechIllustration />
+            {spec.banner ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={spec.banner} alt={spec.name} className="max-h-64 w-full rounded-2xl object-cover" />
+            ) : null}
           </div>
+          {facts.length ? (
+            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-white/20 pt-5 sm:grid-cols-4">
+              {facts.map((f) => (
+                <div key={f.label} className="flex flex-col items-center text-center text-sm">
+                  <Icon name={f.icon} className="h-7 w-7" />
+                  <span className="mt-1 font-semibold">{f.label.replace("Program ", "")}</span>
+                  <span className="text-white/90">{f.value}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
 
-      {facts.length ? (
-        <div className="era-shell relative z-10 -mt-12">
-          <StatsStrip facts={facts} />
-        </div>
-      ) : null}
+      <div className="era-shell space-y-10 py-10">
+        <section id="overview">
+          <Heading>About {spec.name}</Heading>
+          <Body>
+            {overview ||
+              `${spec.name} is a${durationAdjective ? ` ${durationAdjective}` : "n"} programme${isOnline ? " delivered online" : ""}. Talk to a counsellor for the latest university-verified details.`}
+          </Body>
+        </section>
 
-      <div className="h-8" aria-hidden />
-      <SectionTabs tabs={TABS} />
+        {overviewTables.length
+          ? overviewTables.map((table, ti) => (
+              <section key={table.id}>
+                <Heading>{table.title && !/^table\s*\d*$/i.test(table.title) ? table.title : ti === 0 ? "Course Overview" : "Details"}</Heading>
+                <div className="mt-4 overflow-hidden rounded-xl border border-[#6A1B9A]">
+                  <table className="w-full border-collapse text-left text-[15px]">
+                    <tbody>
+                      {table.rows.map((row) => (
+                        <tr key={row.id} className="border-b border-[#D9C7EE] last:border-0">
+                          {table.columns.map((col, i) =>
+                            i === 0 ? (
+                              <th key={col} scope="row" className={`${labelCell} w-1/3`}>{row.cells[col]}</th>
+                            ) : (
+                              <td key={col} className="px-5 py-3 text-[#2B2250]">{row.cells[col]}</td>
+                            )
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ))
+          : fallbackRows.length ? (
+              <section>
+                <Heading>Course Overview</Heading>
+                <div className="mt-4 overflow-hidden rounded-xl border border-[#6A1B9A]">
+                  <table className="w-full text-left text-[15px]">
+                    <tbody>
+                      {fallbackRows.map((r) => (
+                        <tr key={r.id} className="border-b border-[#D9C7EE] last:border-0">
+                          <th scope="row" className={`${labelCell} w-1/3`}>{r.label}</th>
+                          <td className="px-5 py-3">{r.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : null}
 
-      <div className="era-shell space-y-16 py-12 lg:space-y-20 lg:py-16">
-        <section id="overview" className="scroll-mt-40 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12">
-          <div>
-            <Eyebrow>Overview</Eyebrow>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">About {spec.name}</h2>
-            <div className="mt-4 text-[15px] leading-7 text-[#5D5A80] sm:text-base">
-              {overview ? (
-                <p className="whitespace-pre-line">{overview}</p>
-              ) : (
-                <p>
-                  {spec.name} is a{durationAdjective ? ` ${durationAdjective}` : "n"} programme
-                  {isOnline ? " delivered online" : ""}, designed for students who want to build a strong base in the
-                  subject while developing practical, career-ready skills. Detailed programme information will be
-                  updated soon — our counsellors can share the latest university-verified details.
-                </p>
-              )}
+        {benefits ? (
+          <section>
+            <Heading>Benefits of {spec.name}</Heading>
+            <Body>{benefits}</Body>
+          </section>
+        ) : null}
+
+        {extras.map((p) => (
+          <section key={p.id}>
+            <Heading>{p.title}</Heading>
+            <Body>{p.content}</Body>
+          </section>
+        ))}
+
+        <section id="eligibility">
+          <Heading>Eligibility</Heading>
+          <div className="mt-4 flex items-center gap-5 rounded-xl bg-[#F3E8FB] p-4">
+            <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg border border-[#D9C7EE] bg-white text-[#6A1B9A]">
+              <Icon name="graduationCap" className="h-9 w-9" />
             </div>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link href={enquireHref} className={buttonStyles.primary}>
-                Apply Now
-                <Icon name="arrowRight" className="h-4 w-4" />
-              </Link>
-              <Link href={enquireHref} className={buttonStyles.secondary}>
-                <Icon name="headset" className="h-4 w-4" />
-                Talk to Counsellor
-              </Link>
-            </div>
+            <p className="whitespace-pre-line border-l border-[#6A1B9A]/40 pl-5 text-[15px] leading-7 text-[#2B2250]">
+              {eligibility || "Eligibility details haven’t been published yet. Talk to a counsellor for verified information."}
+            </p>
           </div>
-          {highlights.length ? <HighlightsCard title="Program Highlights" facts={highlights} /> : null}
         </section>
 
-        <section aria-labelledby="benefits-heading">
-          <Eyebrow>Benefits</Eyebrow>
-          <h2 id="benefits-heading" className="mt-3 text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
-            Why Choose This Specialization?
-          </h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {BENEFITS.map((benefit) => (
-              <BenefitCard key={benefit.title} {...benefit} />
+        <section id="admission">
+          <Heading>Admission Process</Heading>
+          <Body>
+            {admission ||
+              "Choose a university, check eligibility, complete the online application, upload the required documents, pay the applicable fee and complete the verification process."}
+          </Body>
+          <ol className="mt-5 grid gap-4 rounded-xl bg-[#F3E8FB] p-5 sm:grid-cols-3 lg:grid-cols-6">
+            {steps.map((step, i) => (
+              <li key={step.label} className="flex flex-col items-center text-center text-sm font-semibold text-[#14123A]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#8E24AA] to-[#4A148C] text-white shadow-md">
+                  <Icon name={step.icon} className="h-6 w-6" />
+                </span>
+                <span className="mt-2">{step.label}</span>
+                <span className="mt-1 text-xs text-[#E91E63]">Step {i + 1}</span>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
-        <section aria-labelledby="details-heading">
-          <Eyebrow>Program Details</Eyebrow>
-          <h2 id="details-heading" className="mt-3 text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
-            Everything You Need to Know
-          </h2>
-          <div className="mt-6 grid items-start gap-4 md:grid-cols-2">
-            {infoCards.map((card) => (
-              <InfoCard key={card.id} {...card} />
-            ))}
-          </div>
+        <section id="careers">
+          <Heading>Career Scope</Heading>
+          <Body>{careers || "Career outcomes depend on individual skills, experience and employer requirements. Talk to a counsellor for guidance."}</Body>
         </section>
 
-        <section id="faqs" className="scroll-mt-40" aria-labelledby="faqs-heading">
-          <Eyebrow>FAQs</Eyebrow>
-          <h2 id="faqs-heading" className="mt-3 text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
-            Frequently Asked Questions
-          </h2>
-          <div className="mt-6 max-w-4xl">
+        <section id="faqs" aria-labelledby="faqs-heading">
+          <Heading id="faqs-heading">Frequently Asked Questions</Heading>
+          <div className="mt-4 max-w-4xl">
             {faqs.length ? (
               <FAQAccordion faqs={faqs} />
             ) : (
-              <div className="flex items-start gap-3 rounded-2xl border border-dashed border-[#CFC2F7] bg-[#F7F5FF] p-5 text-[15px] leading-7 text-[#5D5A80]">
-                <Icon name="helpCircle" className="mt-1 h-5 w-5 shrink-0 text-[#4F20C9]" />
-                <p>
-                  Have a question about {spec.name}?{" "}
-                  <Link href={enquireHref} className="font-semibold text-[#4F20C9] underline-offset-4 hover:underline">
-                    Ask our counsellors
-                  </Link>{" "}
-                  for personalised guidance.
-                </p>
-              </div>
+              <p className="text-[15px] text-[#2B2250]">
+                Have a question about {spec.name}?{" "}
+                <Link href={enquireHref} className="font-semibold text-[#4A148C] underline">Ask our counsellors</Link>.
+              </p>
             )}
           </div>
         </section>
 
-        <CtaBanner
-          title={`Start Your ${isOnline && course.code ? `Online ${course.code}` : parent} Journey Today`}
-          text="Get expert guidance, personalised counselling and complete support throughout your admission process."
-          primary={{ label: "Apply Now", href: enquireHref }}
-          secondary={{ label: "Talk to Counsellor", href: enquireHref }}
-        />
+        <section className="flex flex-col items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#3B0B73] to-[#6A1B9A] p-6 text-white md:flex-row">
+          <div>
+            <p className="text-sm font-semibold">Get Expert Guidance for</p>
+            <p className="text-2xl font-extrabold text-[#FFD54F]">{spec.name} Admission</p>
+          </div>
+          <div className="flex gap-6 text-xs font-semibold">
+            <span>Free Counselling</span>
+            <span>University Selection</span>
+            <span>Admission Support</span>
+          </div>
+          <Link href={enquireHref} className="rounded-full bg-[#E91E63] px-7 py-3 text-sm font-bold hover:bg-[#D81B60]">
+            Apply Now →
+          </Link>
+        </section>
       </div>
     </main>
   );

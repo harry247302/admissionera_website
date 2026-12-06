@@ -1,5 +1,5 @@
 import { resolveMediaUrl } from "@/lib/universities";
-
+  
 const SPECIALIZATIONS_API_URL = "https://backend.admissionera.com/api/academic/specializations";
 
 export type SpecializationDetail = {
@@ -20,7 +20,47 @@ export type SpecializationDetail = {
   banner: string;
   metaTitle: string;
   metaDescription: string;
+  paragraphs: SpecializationParagraph[];
+  tables: SpecializationTable[];
+  universities: { uuid: string; name: string }[];
 };
+
+export type SpecializationParagraph = {
+  id: string;
+  title: string;
+  content: string;
+};
+
+export type SpecializationTable = {
+  id: string;
+  title: string;
+  columns: string[];
+  rows: { id: string; label: string; cells: Record<string, string> }[];
+};
+
+function asArray(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
+}
+
+function bySortOrder(a: Record<string, unknown>, b: Record<string, unknown>) {
+  return (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+}
+
+function mapTable(table: Record<string, unknown>): SpecializationTable {
+  const rows = asArray(table.rows)
+    .sort(bySortOrder)
+    .map((row) => {
+      const content =
+        row.content && typeof row.content === "object" ? (row.content as Record<string, unknown>) : {};
+      const cells: Record<string, string> = {};
+      for (const [key, value] of Object.entries(content)) cells[key.trim()] = text(value);
+      return { id: text(row.id), label: text(row.label), cells };
+    });
+  const keys = Array.from(new Set(rows.flatMap((row) => Object.keys(row.cells))));
+  // jsonb does not preserve key order; show "Parameter"-style columns first.
+  const columns = keys.sort((a, b) => Number(/^details?$/i.test(a)) - Number(/^details?$/i.test(b)));
+  return { id: text(table.id), title: text(table.title), columns, rows };
+}
 
 function text(value: unknown) {
   return value == null ? "" : String(value).trim();
@@ -76,6 +116,14 @@ export function mapApiSpecialization(row: Record<string, unknown>): Specializati
     banner: row.banner ? resolveMediaUrl(text(row.banner)) : "",
     metaTitle: text(row.meta_title),
     metaDescription: text(row.meta_description),
+    paragraphs: asArray(row.paragraphs)
+      .sort(bySortOrder)
+      .map((p) => ({ id: text(p.id), title: text(p.title), content: htmlToText(p.content) }))
+      .filter((p) => p.content),
+    universities: asArray(row.universities)
+      .map((u) => ({ uuid: text(u.uuid), name: text(u.name) }))
+      .filter((u) => u.name),
+    tables: asArray(row.tables).sort(bySortOrder).map(mapTable).filter((t) => t.rows.length),
   };
 }
 

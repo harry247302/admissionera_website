@@ -1003,7 +1003,7 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
 
         <ComparisonTable />
 
-        <UniversitiesSection universities={course.universities} />
+        <UniversitiesSection universities={course?.universities || []} />
 
         {sections.slice(1).map((section) => renderSection(section))}
 
