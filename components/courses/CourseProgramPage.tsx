@@ -10,7 +10,7 @@ import type {
   CourseContentTable,
   CourseContentParagraph,
   CourseSpecialization,
-  CourseUniversity,
+  // CourseUniversity,
 } from "@/lib/courseDiscovery";
 
 // ─── Color tokens ─────────────────────────────────────────────────────────────
@@ -398,8 +398,8 @@ function DynamicTable({ table }: { table: CourseContentTable }) {
     <div className="overflow-hidden rounded-2xl border" style={{ borderColor: C.border }}>
       <div className="overflow-x-auto">
         <table className="min-w-full text-sm">
-          <thead>
-            <tr style={{ background: C.primary }}>
+          <thead style={{ background: GRAD }} >
+            <tr style={{ background: GRAD }}>
               {!hasLabels && <th className={th}>S. No.</th>}
               {hasLabels && <th className={th}>&nbsp;</th>}
               {cols.map((col) => (
@@ -459,7 +459,7 @@ function SpecializationsSection({
       <div className="overflow-hidden rounded-xl border" style={{ borderColor: C.border }}>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead>
+            <thead style={{ background: GRAD }} >
               <tr style={{ background: GRAD }}>
                 <th className={`${th} w-14 text-center`}>No.</th>
                 <th className={th}>Specializations</th>
@@ -476,7 +476,7 @@ function SpecializationsSection({
                       {spec.name}
                       {(spec.shortName || spec.code) && (
                         <span className="ml-2 text-[11px] font-semibold uppercase" style={{ color: C.muted }}>
-                          {[spec.shortName, spec.code].filter(Boolean).join(" · ")}
+                          {spec.shortName }
                         </span>
                       )}
                     </td>
@@ -708,7 +708,7 @@ function CourseHighlights({ facts }: { facts: Fact[] }) {
             className="grid grid-cols-[130px_1fr] sm:grid-cols-[220px_1fr]"
             style={{ borderTop: i ? `1px solid ${C.border}` : undefined }}
           >
-            <div className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white sm:px-4" style={{ background: C.primary }}>
+            <div className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white sm:px-4" style={{ background: "#3e0066" }}>
               <Ico d={row.icon} className="h-4 w-4 shrink-0" />
               {row.label}
             </div>
@@ -874,7 +874,7 @@ function ComparisonTable() {
       <SectionHeading>Online vs Regular Degree</SectionHeading>
       <div className="mt-3 overflow-x-auto rounded-[10px] border border-[#E4D8F2] bg-white shadow-sm">
         <table className="w-full border-collapse text-left text-sm">
-          <thead>
+          <thead style={{ background: GRAD }}>
             <tr className="border-b border-[#E4D8F2] bg-[#F4EEFB]">
               <th className="w-[22%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">Parameters</th>
               <th className="w-[39%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
@@ -909,36 +909,114 @@ function ComparisonTable() {
   );
 }
 
-function UniversitiesSection({ universities }: { universities: CourseUniversity[] }) {
+
+function UniversitiesSection({ universities = [] }: { universities: any[] }) {
   if (!universities.length) return null;
+
   return (
     <section id="universities" className="scroll-mt-24">
-      <SectionHeading>Universities Offering This Course</SectionHeading>
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {universities.map((u) => {
-          const logo = resolveMediaUrl(u.logo);
-          return (
-            <Link
-              key={u.uuid || u.name}
-              href={`/universities/${u.uuid}`}
-              className="flex items-center gap-3 rounded-2xl border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md"
-              style={{ borderColor: C.border }}
+      <SectionHeading>Top Universities Offering This Course</SectionHeading>
+
+      <div
+        className="mt-3 overflow-x-auto rounded-xl border bg-white"
+        style={{ borderColor: C.border }}
+      >
+        <table className="w-full min-w-[650px] border-collapse text-left">
+          <thead>
+            <tr
+              className="text-white"
+              style={{
+                background: `linear-gradient(90deg, ${C.primary}, ${C.accent})`,
+              }}
             >
-              <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white" style={{ borderColor: C.border }}>
-                {logo ? (
-                  <Image src={logo} alt={`${u.name} logo`} width={56} height={56} className="h-full w-full object-contain p-1" unoptimized />
-                ) : (
-                  <span className="text-sm font-extrabold" style={{ color: C.primary }}>{(u.shortName || u.name).slice(0, 3)}</span>
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block break-words text-sm font-extrabold leading-tight" style={{ color: C.text }}>{u.name}</span>
-                {u.code && <span className="mt-0.5 block text-[11px] font-semibold uppercase" style={{ color: C.muted }}>{u.code}</span>}
-              </span>
-              <span className="shrink-0 text-lg font-bold" style={{ color: C.accent }} aria-hidden>›</span>
-            </Link>
-          );
-        })}
+              <th className="px-4 py-2.5 text-xs font-bold">
+                University
+              </th>
+              <th className="px-4 py-2.5 text-xs font-bold">
+                Program
+              </th>
+              <th className="px-4 py-2.5 text-xs font-bold text-center">
+                Duration
+              </th>
+              <th className="px-4 py-2.5 text-xs font-bold text-right">
+                Approx. Fee (Total)
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {universities.map((u, index) => {
+              const logo = resolveMediaUrl(u.logo);
+
+              return (
+                <tr
+                  key={u.uuid || u.name}
+                  className={`border-b transition hover:bg-purple-50 ${
+                    index % 2 === 0 ? "bg-white" : "bg-gray-50"
+                  }`}
+                  style={{ borderColor: C.border }}
+                >
+                  {/* University */}
+                  <td className="px-4 py-2">
+                    <Link
+                      href={`/universities/${u.uuid}`}
+                      className="flex items-center gap-2.5"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white"
+                        style={{ borderColor: C.border }}
+                      >
+                        {logo ? (
+                          <Image
+                            src={logo}
+                            alt={`${u.name} logo`}
+                            width={36}
+                            height={36}
+                            className="h-full w-full object-contain p-1"
+                            unoptimized
+                          />
+                        ) : (
+                          <span
+                            className="text-xs font-bold"
+                            style={{ color: C.primary }}
+                          >
+                            {(u.shortName || u.name).slice(0, 3)}
+                          </span>
+                        )}
+                      </span>
+
+                      <span
+                        className="text-xs font-bold hover:underline"
+                        style={{ color: C.text }}
+                      >
+                        {u.name}
+                      </span>
+                    </Link>
+                  </td>
+
+                  {/* Program */}
+                  <td className="px-4 py-2 text-xs font-medium text-gray-700">
+                    {u.program || u.program_name || "Online MBA"}
+                  </td>
+
+                  {/* Duration */}
+                  <td className="px-4 py-2 text-center text-xs font-medium text-gray-700">
+                    {u.duration || "2 Years"}
+                  </td>
+
+                  {/* Fees */}
+                  <td className="px-4 py-2 text-right text-xs font-bold"
+                    style={{ color: C.primary }}
+                  >
+                    {u.approx_fee ||
+                      u.total_fee ||
+                      u.fee_range ||
+                      "Contact for Fee"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </section>
   );
@@ -1001,7 +1079,8 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
 
         <AdmissionProcess />
 
-        <ComparisonTable />
+        <SpecializationsSection section={sections[2]} course={course} />
+        {/* <ComparisonTable /> */}
 
         <UniversitiesSection universities={course.universities} />
 
@@ -1043,9 +1122,9 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
         >
           <div className="flex items-center gap-4">
             <Ico d={ICON.degree} className="h-12 w-12 shrink-0" />
-            <div>
+            <div >
               <p className="text-sm font-semibold">Get Expert Guidance for</p>
-              <h2 className="text-xl font-extrabold sm:text-2xl" style={{ color: "#FFC928" }}>
+              <h2  className="text-xl font-extrabold sm:text-2xl" style={{ color: "#FFC928" }}>
                 {course.name} Admission
               </h2>
             </div>

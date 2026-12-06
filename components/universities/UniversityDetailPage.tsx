@@ -1433,42 +1433,37 @@ function RegularVsOnlineTable({ universityName }: { universityName: string }) {
         </h2>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-left">
+      <div className="overflow-x-auto rounded-[10px] mt-4 bg-white shadow-sm">
+        <table className="w-full  border-collapse text-left text-sm">
           <thead>
-            <tr style={{ background: grad, borderRadius: "10px" }} className="text-white">
-              <th className="w-[24%] px-4 py-3 text-center text-[13px] font-bold">Parameters</th>
-              <th className="w-[36%] border-l border-white/25 px-4 py-3 text-center text-[13px] font-bold">
+            <tr  style={{ background: grad }} className=" ">
+              <th className="w-[22%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
+                Parameters
+              </th>
+              <th className="w-[39%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
                 Regular University Degree (On-Campus)
               </th>
-              <th className="w-[40%] border-l border-white/25 px-4 py-3 text-center text-[13px] font-bold">
-                Online University Degree ({universityName})
+              <th className=" px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
+                Online University Degree
               </th>
             </tr>
           </thead>
 
-          <tbody>
-            {COMPARISON_ROWS.map((row, i) => (
-              <tr
-                key={row.label}
-                className={`border-b border-[#EADFF5] last:border-b-0 transition-colors hover:bg-[#F3E9FC] ${i % 2 === 0 ? "bg-white" : "bg-[#FAF6FE]"
-                  }`}
-              >
-                <td className="px-4 py-3 align-middle">
-                  <span className="inline-flex items-center gap-2.5 text-[13px] font-extrabold text-[#2A1250]">
-                    <span
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-white shadow-sm"
-                      style={{ background: "linear-gradient(135deg, #E0307A, #B5179E)" }}
-                    >
-                      <row.Icon className="h-4 w-4" />
+          <tbody className="divide-y divide-[#EEE6F7]">
+            {COMPARISON_ROWS.map((row) => (
+              <tr key={row.label} className="">
+                <td className="px-5 py-4 align-top font-semibold text-[#2A2140]">
+                  <span className="inline-flex text-[12px] items-center gap-2.5">
+                    <span className="flex shrink-0 items-center justify-center rounded-md bg-[#F4EEFB]">
+                      <row.Icon className="h-4 w-4 text-[#5B21B6]" />
                     </span>
                     {row.label}
                   </span>
                 </td>
-                <td className="border-l border-[#EADFF5] px-4 py-3 text-center align-middle text-[12.5px] font-medium leading-snug text-[#3B3350]">
+                <td className="px-5 py-4 align-top text-[12px] leading-relaxed text-[#6B6480]">
                   {row.regular}
                 </td>
-                <td className="border-l border-[#EADFF5] px-4 py-3 text-center align-middle text-[12.5px] font-semibold leading-snug text-[#2A1250]">
+                <td className="bg-[#FAF7FD] px-5 py-4 text-[12px] align-top font-medium leading-relaxed text-[#2A2140] group-hover:bg-[#F4EEFB]">
                   {row.online}
                 </td>
               </tr>
