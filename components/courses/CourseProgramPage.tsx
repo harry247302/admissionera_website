@@ -2,11 +2,15 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { resolveMediaUrl } from "@/lib/universities";
+import { Award, Briefcase, Calendar, Clock3, Laptop, MonitorPlay, User, Wallet } from "lucide-react";
 import type {
   CourseDetail,
   CourseContentTable,
   CourseContentParagraph,
   CourseSpecialization,
+  CourseUniversity,
 } from "@/lib/courseDiscovery";
 
 // ─── Color tokens ─────────────────────────────────────────────────────────────
@@ -115,6 +119,7 @@ function looksLikeHtml(value: string) {
 
 function sanitizeHtml(value: string) {
   return String(value || "")
+    .replace(/&nbsp;| /g, " ")
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
     .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, "");
 }
@@ -377,9 +382,15 @@ function DynamicTable({ table }: { table: CourseContentTable }) {
   const cols = useMemo(() => {
     const set = new Set<string>();
     rows.forEach((r) => Object.keys(r.content || {}).forEach((k) => set.add(k)));
-    return [...set];
+    // "Particulars" is the row heading column; show it first.
+    return [...set].sort((a, b) => Number(/^particulars$/i.test(b.trim())) - Number(/^particulars$/i.test(a.trim())));
   }, [rows]);
-  const hasLabels = rows.some((r) => r.label?.trim());
+  // Skip the label column when it only repeats a cell value (as in the API's overview table).
+  const hasLabels = rows.some(
+    (r) =>
+      r.label?.trim() &&
+      !Object.values(r.content || {}).some((v) => stripTags(String(v)) === stripTags(r.label)),
+  );
   if (!rows.length) return null;
 
   const th = "whitespace-nowrap px-3 py-3 text-left font-bold text-white sm:px-4";
@@ -845,6 +856,94 @@ function AdmissionProcess() {
   );
 }
 
+// ─── Online vs On-Campus comparison ───────────────────────────────────────────
+const COMPARISON_ROWS = [
+  { label: "Learning Mode", Icon: Laptop, regular: "Classroom-based, physical attendance", online: "100% online, learn from anywhere" },
+  { label: "Flexibility", Icon: Calendar, regular: "Fixed schedule, less flexible", online: "Highly flexible, study at your own pace" },
+  { label: "Class Delivery", Icon: MonitorPlay, regular: "Live classes on campus", online: "Live + recorded classes, anytime access" },
+  { label: "Program Duration", Icon: Clock3, regular: "Fixed duration as per the program", online: "Same duration – as per UGC guidelines" },
+  { label: "Eligibility", Icon: User, regular: "Qualifying degree from a recognized board/university", online: "Qualifying degree from a recognized board/university" },
+  { label: "Recognition", Icon: Award, regular: "UGC recognized", online: "UGC Entitled & NAAC Accredited" },
+  { label: "Cost", Icon: Wallet, regular: "Generally higher (tuition + hostel + other costs)", online: "More affordable and cost-effective" },
+  { label: "Career Value", Icon: Briefcase, regular: "Good for traditional and location-specific roles", online: "Equally valid, widely accepted by employers" },
+];
+
+function ComparisonTable() {
+  return (
+    <section id="online-vs-regular" className="scroll-mt-24">
+      <SectionHeading>Online vs Regular Degree</SectionHeading>
+      <div className="mt-3 overflow-x-auto rounded-[10px] border border-[#E4D8F2] bg-white shadow-sm">
+        <table className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-[#E4D8F2] bg-[#F4EEFB]">
+              <th className="w-[22%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">Parameters</th>
+              <th className="w-[39%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
+                Regular University Degree (On-Campus)
+              </th>
+              <th className="bg-[#5B21B6] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
+                Online University Degree
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#EEE6F7]">
+            {COMPARISON_ROWS.map((row) => (
+              <tr key={row.label}>
+                <td className="px-5 py-4 align-top font-semibold text-[#2A2140]">
+                  <span className="inline-flex items-center gap-2.5 text-[12px]">
+                    <span className="flex shrink-0 items-center justify-center rounded-md bg-[#F4EEFB]">
+                      <row.Icon className="h-4 w-4 text-[#5B21B6]" />
+                    </span>
+                    {row.label}
+                  </span>
+                </td>
+                <td className="px-5 py-4 align-top text-[12px] leading-relaxed text-[#6B6480]">{row.regular}</td>
+                <td className="bg-[#FAF7FD] px-5 py-4 align-top text-[12px] font-medium leading-relaxed text-[#2A2140]">
+                  {row.online}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function UniversitiesSection({ universities }: { universities: CourseUniversity[] }) {
+  if (!universities.length) return null;
+  return (
+    <section id="universities" className="scroll-mt-24">
+      <SectionHeading>Universities Offering This Course</SectionHeading>
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {universities.map((u) => {
+          const logo = resolveMediaUrl(u.logo);
+          return (
+            <Link
+              key={u.uuid || u.name}
+              href={`/universities/${u.uuid}`}
+              className="flex items-center gap-3 rounded-2xl border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md"
+              style={{ borderColor: C.border }}
+            >
+              <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white" style={{ borderColor: C.border }}>
+                {logo ? (
+                  <Image src={logo} alt={`${u.name} logo`} width={56} height={56} className="h-full w-full object-contain p-1" unoptimized />
+                ) : (
+                  <span className="text-sm font-extrabold" style={{ color: C.primary }}>{(u.shortName || u.name).slice(0, 3)}</span>
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-extrabold leading-tight" style={{ color: C.text }}>{u.name}</span>
+                {u.code && <span className="mt-0.5 block text-[11px] font-semibold uppercase" style={{ color: C.muted }}>{u.code}</span>}
+              </span>
+              <span className="shrink-0 text-lg font-bold" style={{ color: C.accent }} aria-hidden>›</span>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export function CourseProgramPage({ course }: { course: CourseDetail }) {
   const facts = useMemo(() => buildFacts(course), [course]);
@@ -901,6 +1000,10 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
         <CourseHighlights facts={facts} />
 
         <AdmissionProcess />
+
+        <ComparisonTable />
+
+        <UniversitiesSection universities={course.universities} />
 
         {sections.slice(1).map((section) => renderSection(section))}
 

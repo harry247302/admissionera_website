@@ -698,6 +698,15 @@ export type CourseSpecialization = {
   description: string;
 };
 
+export type CourseUniversity = {
+  code: string;
+  uuid: string;
+  name: string;
+  shortName: string;
+  logo: string;
+  isActive: boolean;
+};
+
 export type CourseDetail = {
   id: string;
   slug: string;
@@ -725,6 +734,7 @@ export type CourseDetail = {
   paragraphs: CourseContentParagraph[];
   tables: CourseContentTable[];
   specializations: CourseSpecialization[];
+  universities: CourseUniversity[];
 };
 
 function mapApiLevel(level?: string | null): CourseLevel {
