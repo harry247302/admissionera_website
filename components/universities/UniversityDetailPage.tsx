@@ -261,9 +261,8 @@ function UniversityNavigation({ activeSection, tabs }: { activeSection: string; 
                   event.preventDefault();
                   document.getElementById(tab.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className={`shrink-0 px-4 py-3.5 text-[13px] font-semibold transition sm:px-5 sm:text-sm ${
-                  active ? "text-[#5412A5]" : "text-[#686477] hover:text-[#242033]"
-                }`}
+                className={`shrink-0 px-4 py-3.5 text-[13px] font-semibold transition sm:px-5 sm:text-sm ${active ? "text-[#5412A5]" : "text-[#686477] hover:text-[#242033]"
+                  }`}
                 style={{ borderBottom: active ? "2px solid #5412A5" : "2px solid transparent" }}
               >
                 {tab.label}
@@ -608,8 +607,8 @@ function levelBadge(level: string | null) {
   const cls = isUG
     ? "bg-[#EEF6FF] text-[#1D6FBF] border border-[#BFD9F5]"
     : isPG
-    ? "bg-[#F0FBF0] text-[#1A7A3A] border border-[#B5E5C2]"
-    : "bg-[#F7F1FC] text-[#5412A5] border border-[#D5C2F0]";
+      ? "bg-[#F0FBF0] text-[#1A7A3A] border border-[#B5E5C2]"
+      : "bg-[#F7F1FC] text-[#5412A5] border border-[#D5C2F0]";
   return (
     <span className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold leading-4 ${cls}`}>
       {label}
@@ -622,11 +621,10 @@ function modeBadge(mode: string | null) {
   const isOnline = mode.toUpperCase().includes("ONLINE");
   return (
     <span
-      className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold leading-4 ${
-        isOnline
+      className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold leading-4 ${isOnline
           ? "bg-[#F7F1FC] text-[#5412A5] border border-[#D5C2F0]"
           : "bg-[#FFF3E0] text-[#B45309] border border-[#FBBF24]"
-      }`}
+        }`}
     >
       {mode}
     </span>
@@ -684,9 +682,8 @@ function CourseRow({ course, index }: { course: ApiCourse; index: number }) {
 
   return (
     <tr
-      className={`border-b border-[#EAE2F2] transition-colors hover:bg-[#F7F1FC]/40 ${
-        index % 2 === 0 ? "bg-white" : "bg-[#FDFBFF]"
-      }`}
+      className={`border-b border-[#EAE2F2] transition-colors hover:bg-[#F7F1FC]/40 ${index % 2 === 0 ? "bg-white" : "bg-[#FDFBFF]"
+        }`}
     >
       {/* # */}
       <td className="px-4 py-3.5 text-xs font-semibold text-[#9A93A8]">
@@ -897,7 +894,7 @@ function TopRatedCoursesTable({
           <table className="w-full min-w-[700px] border-collapse text-left text-sm">
             <thead>
               <tr className="bg-[#F7F1FC]">
-                {["#", "Degree / Code", "Level", "Duration", "Study Mode", "Specializations","View"].map((h) => (
+                {["#", "Degree / Code", "Level", "Duration", "Study Mode", "Specializations", "View"].map((h) => (
                   <th
                     key={h}
                     className="border-b border-[#EAE2F2] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#5412A5]"
@@ -1065,8 +1062,7 @@ export function UniversityDetailPage({
                 </div>
               </section>
             ) : null}
-            
-             <RegularVsOnlineTable universityName={university.name} />
+            <TopRatedCoursesTable universityName={university.name} universityUuid={university.uuid} />
 
             <UniversityCourses courses={university.courses} tables={university.tables} intro={programmesParagraph} />
 
@@ -1082,7 +1078,7 @@ export function UniversityDetailPage({
               {lmsParagraph ? (
                 <section id="lms" className="scroll-mt-28 rounded-[1.15rem] border border-[#EAE2F2] bg-white p-5">
                   {/* <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F7F1FC] text-[#5412A5]"> */}
-                    {/* <Laptop className="h-5 w-5" /> */}
+                  {/* <Laptop className="h-5 w-5" /> */}
                   {/* </div> */}
                   <SectionHeading>{lmsParagraph.title || "Learning Management System (LMS)"}</SectionHeading>
                   <div className="mt-4">
@@ -1113,69 +1109,71 @@ export function UniversityDetailPage({
                 </section>
               ) : null}
             </div>
-         
-            <TopRatedCoursesTable universityName={university.name} universityUuid={university.uuid} />
+
             <ExploreCoursesSection />
-            
-{(university.companies.length || university.recruiters.length) ? (
-  <section className="overflow-hidden rounded-[1.15rem] border border-[#EAE2F2] bg-white py-5 sm:py-6">
-    <div className="px-5 sm:px-6">
-      <SectionHeading>Top Recruiters</SectionHeading>
-    </div>
 
-    <div className="mt-5 overflow-hidden">
-      <div className="recruiter-marquee flex w-max gap-4">
-        {[...Array(2)].map((_, index) => (
-          <div key={index} className="flex shrink-0 gap-4">
-            {(university.companies.length
-              ? university.companies
-              : university.recruiters.map((name) => ({
-                  uuid: name,
-                  name,
-                  logo: "",
-                  website: "",
-                }))
-            ).map((company, i) => {
-              const cardClass =
-                "flex w-[145px] shrink-0 flex-col items-center justify-center rounded-2xl border border-[#EAE2F2] bg-[#F7F1FC] px-3 py-4 transition hover:border-[#5412A5]/40 hover:bg-white";
+            <RegularVsOnlineTable universityName={university.name} />
 
-              const inner = (
-                <>
-                  <CompanyMark
-                    name={company.name}
-                    logo={company.logo}
-                  />
-                  <span className="mt-2 line-clamp-2 text-center text-[12px] font-semibold leading-4 text-[#242033]">
-                    {company.name}
-                  </span>
-                </>
-              );
 
-              return company.website ? (
-                <a
-                  key={`${index}-${company.uuid || company.name}-${i}`}
-                  href={company.website}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={cardClass}
-                >
-                  {inner}
-                </a>
-              ) : (
-                <div
-                  key={`${index}-${company.uuid || company.name}-${i}`}
-                  className={cardClass}
-                >
-                  {inner}
+            {(university.companies.length || university.recruiters.length) ? (
+              <section className="overflow-hidden rounded-[1.15rem] border border-[#EAE2F2] bg-white py-5 sm:py-6">
+                <div className="px-5 sm:px-6">
+                  <SectionHeading>Top Recruiters</SectionHeading>
                 </div>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-) : null}
+
+                <div className="mt-5 overflow-hidden">
+                  <div className="recruiter-marquee flex w-max gap-4">
+                    {[...Array(2)].map((_, index) => (
+                      <div key={index} className="flex shrink-0 gap-4">
+                        {(university.companies.length
+                          ? university.companies
+                          : university.recruiters.map((name) => ({
+                            uuid: name,
+                            name,
+                            logo: "",
+                            website: "",
+                          }))
+                        ).map((company, i) => {
+                          const cardClass =
+                            "flex w-[145px] shrink-0 flex-col items-center justify-center rounded-2xl border border-[#EAE2F2] bg-[#F7F1FC] px-3 py-4 transition hover:border-[#5412A5]/40 hover:bg-white";
+
+                          const inner = (
+                            <>
+                              <CompanyMark
+                                name={company.name}
+                                logo={company.logo}
+                              />
+                              <span className="mt-2 line-clamp-2 text-center text-[12px] font-semibold leading-4 text-[#242033]">
+                                {company.name}
+                              </span>
+                            </>
+                          );
+
+                          return company.website ? (
+                            <a
+                              key={`${index}-${company.uuid || company.name}-${i}`}
+                              href={company.website}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={cardClass}
+                            >
+                              {inner}
+                            </a>
+                          ) : (
+                            <div
+                              key={`${index}-${company.uuid || company.name}-${i}`}
+                              className={cardClass}
+                            >
+                              {inner}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            ) : null}
 
             <FAQSection faqs={activeFaqs} name={university.name} />
           </div>
@@ -1330,24 +1328,24 @@ const COMPARISON_ROWS = [
 
 const EXPLORE_COURSES = {
   left: [
-    { label: "MBA Course Online",       href: "/courses/filtered?search=MBA" },
-    { label: "MTech Course Online",     href: "/courses/filtered?search=MTech" },
-    { label: "MSc Course Online",       href: "/courses/filtered?search=MSc" },
-    { label: "BBA Course Online",       href: "/courses/filtered?search=BBA" },
-    { label: "BTech Course Online",     href: "/courses/filtered?search=BTech" },
-    { label: "BSc Course Online",       href: "/courses/filtered?search=BSc" },
-    { label: "1-year MBA Online",       href: "/courses/filtered?search=1+year+MBA" },
-    { label: "Job-Linked Programs",     href: "/courses/filtered?search=Job+Linked" },
+    { label: "MBA Course Online", href: "/courses/filtered?search=MBA" },
+    { label: "MTech Course Online", href: "/courses/filtered?search=MTech" },
+    { label: "MSc Course Online", href: "/courses/filtered?search=MSc" },
+    { label: "BBA Course Online", href: "/courses/filtered?search=BBA" },
+    { label: "BTech Course Online", href: "/courses/filtered?search=BTech" },
+    { label: "BSc Course Online", href: "/courses/filtered?search=BSc" },
+    { label: "1-year MBA Online", href: "/courses/filtered?search=1+year+MBA" },
+    { label: "Job-Linked Programs", href: "/courses/filtered?search=Job+Linked" },
   ],
   right: [
-    { label: "MCA Course Online",                  href: "/courses/filtered?search=MCA" },
-    { label: "MCom Course Online",                 href: "/courses/filtered?search=MCom" },
-    { label: "MA Course Online",                   href: "/courses/filtered?search=MA" },
-    { label: "BCA Course Online",                  href: "/courses/filtered?search=BCA" },
-    { label: "BCom Course Online",                 href: "/courses/filtered?search=BCom" },
-    { label: "BA Course Online",                   href: "/courses/filtered?search=BA" },
-    { label: "Global MBA Online",                  href: "/courses/filtered?search=Global+MBA" },
-    { label: "Pay After Placement Programs",       href: "/courses/filtered?search=Pay+After+Placement" },
+    { label: "MCA Course Online", href: "/courses/filtered?search=MCA" },
+    { label: "MCom Course Online", href: "/courses/filtered?search=MCom" },
+    { label: "MA Course Online", href: "/courses/filtered?search=MA" },
+    { label: "BCA Course Online", href: "/courses/filtered?search=BCA" },
+    { label: "BCom Course Online", href: "/courses/filtered?search=BCom" },
+    { label: "BA Course Online", href: "/courses/filtered?search=BA" },
+    { label: "Global MBA Online", href: "/courses/filtered?search=Global+MBA" },
+    { label: "Pay After Placement Programs", href: "/courses/filtered?search=Pay+After+Placement" },
   ],
 };
 
@@ -1419,30 +1417,33 @@ function ExploreCoursesSection() {
 }
 
 function RegularVsOnlineTable({ universityName }: { universityName: string }) {
+
+  const grad = "linear-gradient(100deg, #C000A8 0%, #8B008B 50%, #650078 100%)";
   return (
-    <section className="overflow-hidden rounded-[10px] border border-[#5B2A9A] bg-white shadow-sm">
-      {/* <div
-        className="flex items-center justify-center gap-2 px-4 py-3 text-center text-white"
-        style={{ background: `linear-gradient(90deg, #5A1FA8 0%, ${C.primary} 55%, #6D28D9 100%)` }}
+    <section className="overflow-hidden rounded-[14px] border border-[#5B2A9A] bg-white shadow-[0_6px_24px_rgba(91,42,154,0.18)]">
+      <div
+        className="flex items-center justify-center gap-2 px-4 py-3.5 text-center text-white"
+        style={{ background: grad }}
       >
         <Scale className="h-5 w-5 shrink-0 text-[#F6C445]" />
-        <h2 className="text-[15px] font-extrabold leading-snug sm:text-lg">
-          Difference Between <span className="text-[#F6C445]">Regular University</span> Vs{" "}
+        <h2 className="text-[14px] font-extrabold leading-snug sm:text-lg">
+          Difference Between{" "}
+          <span className="text-[#F6C445]">Regular University</span> Vs{" "}
           <span className="text-[#F6C445]">Online University</span> Degree Program
         </h2>
-      </div> */}
+      </div>
 
-      <div className="overflow-x-auto rounded-[10px] border border-[#E4D8F2] bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-[10px] mt-4 bg-white shadow-sm">
         <table className="w-full  border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[#E4D8F2] bg-[#F4EEFB]">
-              <th className="w-[22%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
+            <tr  style={{ background: grad }} className=" ">
+              <th className="w-[22%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
                 Parameters
               </th>
-              <th className="w-[39%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-[#5B21B6]">
+              <th className="w-[39%] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
                 Regular University Degree (On-Campus)
               </th>
-              <th className="bg-[#5B21B6] px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
+              <th className=" px-5 py-4 text-xs font-bold uppercase tracking-wide text-white">
                 Online University Degree
               </th>
             </tr>

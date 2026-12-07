@@ -114,6 +114,15 @@ export function normalizeCourseDetail(row: Raw = {}): CourseDetail {
       description: str(s.description),
     }));
 
+  // const universities: UniversityDetail[] = asArray(row.universities).map((u) => ({
+  //   code: str(u.code),
+  //   uuid: str(u.uuid),
+  //   name: str(u.name),
+  //   shortName: pick(u, "short_name", "shortName"),
+  //   logo: str(u.logo),
+  //   isActive: u.is_active === false || u.is_deleted === true ? false : true,
+  // }));
+
   const universities: CourseUniversity[] = asArray(row.universities)
     .map((u) => ({
       code: str(u.code),
@@ -152,8 +161,9 @@ export function normalizeCourseDetail(row: Raw = {}): CourseDetail {
     banner: pick(row, "banner", "cover", "image", "hero_image"),
     faqs,
     paragraphs,
+    universities: universities || [] as CourseUniversity[],
     tables,
     specializations,
-    universities,
+    // universities,
   };
 }
