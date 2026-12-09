@@ -50,6 +50,7 @@ export type DiscoveryCourse = {
   createdAt: string;
   keywords: string[];
   universityCount?: number;
+  rating?: number | null;
 };
 
 export const COURSE_LEVELS: CourseLevel[] = [
@@ -611,6 +612,7 @@ type ApiCourse = {
   is_active?: boolean;
   is_deleted?: boolean;
   status?: string | null;
+  rating?: number | null;
   created_at?: string;
   createdAt?: string;
   university_name?: string | null;
@@ -837,6 +839,7 @@ export function mapApiCourseToDiscovery(row: ApiCourse, index = 0): DiscoveryCou
     reviewed: Math.max(specializations.length * 10, faqCount * 5, paragraphCount * 3),
     createdAt: row.created_at || row.createdAt || new Date().toISOString(),
     universityCount: Number.isFinite(universityCount) ? universityCount : undefined,
+    rating: row.rating != null ? Number(row.rating) : null,
     keywords: [
       title,
       row.code || "",
