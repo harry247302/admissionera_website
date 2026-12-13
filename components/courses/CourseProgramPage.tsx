@@ -194,6 +194,7 @@ type Fact = { key: string; label: string; value: string; icon: string };
 function buildFacts(course: CourseDetail): Fact[] {
   const duration = course.duration || findTableValue(course.tables, ["duration"]);
   const fee = findTableValue(course.tables, ["fee", "tuition"]);
+  console.log(course,"---------------------------")
   const facts: Fact[] = [
     { key: "degree", label: "Degree", value: course.degree, icon: ICON.degree },
     { key: "level", label: "Level", value: course.level, icon: ICON.level },
@@ -377,7 +378,10 @@ function FeatureCards({ facts }: { facts: Fact[] }) {
   );
 }
 
-function DynamicTable({ table }: { table: CourseContentTable }) {
+/** Tinted style for the row-heading (left) column when `highlightLeft` is on. */
+const LEFT_COL_STYLE = { background: "#EFE0F8", color: C.primary, borderRight: `1px solid ${C.border}` };
+
+function DynamicTable({ table, highlightLeft = false }: { table: CourseContentTable; highlightLeft?: boolean }) {
   const rows = useMemo(() => [...table.rows].sort((a, b) => a.sort_order - b.sort_order), [table.rows]);
   const cols = useMemo(() => {
     const set = new Set<string>();
@@ -400,7 +404,7 @@ function DynamicTable({ table }: { table: CourseContentTable }) {
         <table className="min-w-full text-sm">
           <thead style={{ background: GRAD }} >
             <tr style={{ background: GRAD }}>
-              {!hasLabels && <th className={th}>S. No.</th>}
+              {/* {!hasLabels && <th className={th}>S. No.</th>} */}
               {hasLabels && <th className={th}>&nbsp;</th>}
               {cols.map((col) => (
                 <th key={col} className={th}>{col}</th>
@@ -410,19 +414,28 @@ function DynamicTable({ table }: { table: CourseContentTable }) {
           <tbody>
             {rows.map((row, idx) => (
               <tr key={row.id} style={{ background: idx % 2 === 0 ? "white" : C.light }}>
-                {hasLabels ? (
-                  <td className="px-3 py-3 align-top font-semibold sm:px-4" style={{ color: C.text }}>
+                {/* {hasLabels ? (
+                  <td
+                    className="px-3 py-3 align-top font-semibold sm:px-4"
+                    style={highlightLeft ? LEFT_COL_STYLE : { color: C.text }}
+                  >
                     {stripTags(row.label) || "—"}
                   </td>
                 ) : (
                   <td className="whitespace-nowrap px-3 py-3 font-medium sm:px-4" style={{ color: C.muted }}>
                     {idx + 1}
                   </td>
-                )}
-                {cols.map((col) => {
+                )} */}
+                {cols.map((col, colIdx) => {
                   const val = String(row.content?.[col] ?? "").trim();
+                  // Without a label column, the first data column (e.g. "Particulars") is the row heading.
+                  const isLeft = highlightLeft && !hasLabels && colIdx === 0;
                   return (
-                    <td key={col} className="max-w-[280px] px-3 py-3 align-top sm:max-w-none sm:px-4" style={{ color: C.text }}>
+                    <td
+                      key={col}
+                      className={`max-w-[280px] px-3 py-3 align-top sm:max-w-none sm:px-4 ${isLeft ? "font-semibold" : ""}`}
+                      style={isLeft ? LEFT_COL_STYLE : { color: C.text }}
+                    >
                       {val ? <RichHtml content={val} /> : "—"}
                     </td>
                   );
@@ -439,9 +452,9 @@ function DynamicTable({ table }: { table: CourseContentTable }) {
 function TableSection({ section }: { section: PageSection }) {
   if (!section.table) return null;
   return (
-    // <SectionCard id={/section.id} title={section.label}>
+    <SectionCard id={section.id} title={section.label}>
       <DynamicTable table={section.table} />
-    // </SectionCard>
+    </SectionCard>
   );
 }
 
@@ -455,7 +468,7 @@ function SpecializationsSection({
   const base = course.slug || course.id;
   const th = "px-3 py-3 text-left text-sm font-bold text-white sm:px-4";
   return (
-    <SectionCard id={section.id} title="Popular Specializations">
+    <SectionCard id={section.id} title="Popularsd Specializations">
       <div className="overflow-hidden rounded-xl border" style={{ borderColor: C.border }}>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
@@ -696,25 +709,89 @@ function AdmissionForm({ courseName, courseId }: { courseName: string; courseId:
   );
 }
 
-function CourseHighlights({ facts }: { facts: Fact[] }) {
-  if (!facts.length) return null;
+function overviewIcon(label: string) {
+  const t = label.toLowerCase();
+  if (/program|course name|degree/.test(t)) return ICON.degree;
+  if (/level/.test(t)) return ICON.level;
+  if (/duration|semester|year/.test(t)) return ICON.clock;
+  if (/mode|online|learning|delivery/.test(t)) return ICON.monitor;
+  if (/eligib|requirement/.test(t)) return ICON.users;
+  if (/fee|cost|tuition|price/.test(t)) return ICON.coin;
+  if (/universit|college|institut/.test(t)) return ICON.building;
+  if (/approv|accredit|recogni/.test(t)) return ICON.shield;
+  if (/career|job|placement/.test(t)) return ICON.briefcase;
+  return ICON.list;
+}
+
+/** Two-column key/value table: gradient label column with icons, plain value column. */
+function OverviewTable({ table }: { table: CourseContentTable }) {
+  const items = useMemo(() => {
+    const rows = [...table.rows].sort((a, b) => a.sort_order - b.sort_order);
+    const colSet = new Set<string>();
+    rows.forEach((r) => Object.keys(r.content || {}).forEach((k) => colSet.add(k)));
+    const cols = [...colSet].sort(
+      (a, b) => Number(/^particulars$/i.test(b.trim())) - Number(/^particulars$/i.test(a.trim())),
+    );
+    // Same rule as DynamicTable: a label that only repeats a cell value isn't a real label.
+    const hasLabels = rows.some(
+      (r) =>
+        r.label?.trim() &&
+        !Object.values(r.content || {}).some((v) => stripTags(String(v)) === stripTags(r.label)),
+    );
+    return rows
+      .map((r) => {
+        const cell = (c: string) => String(r.content?.[c] ?? "").trim();
+        const label = hasLabels ? stripTags(r.label) : stripTags(cell(cols[0] ?? ""));
+        const value = (hasLabels ? cols : cols.slice(1)).map(cell).filter(Boolean).join("<br/>");
+        return { id: r.id, label, value };
+      })
+      .filter((it) => it.label || it.value);
+  }, [table.rows]);
+
+  if (!items.length) return null;
   return (
-    <section id="overview-table" className="scroll-mt-24">
-      <SectionHeading>Course Overview</SectionHeading>
-      <div className="mt-3 overflow-hidden rounded-xl border" style={{ borderColor: C.primary }}>
-        {facts.map((row, i) => (
-          <div
-            key={row.key}
-            className="grid grid-cols-[130px_1fr] sm:grid-cols-[220px_1fr]"
-            style={{ borderTop: i ? `1px solid ${C.border}` : undefined }}
-          >
-            <div className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-bold text-white sm:px-4" style={{ background: "#3e0066" }}>
-              <Ico d={row.icon} className="h-4 w-4 shrink-0" />
-              {row.label}
-            </div>
-            <div className="break-words bg-white px-3 py-2.5 text-sm sm:px-4" style={{ color: C.text }}>{row.value}</div>
-          </div>
-        ))}
+    <div className="overflow-hidden rounded-2xl border-2" style={{ borderColor: C.primary }}>
+      <table className="w-full border-collapse text-sm sm:text-[15px]">
+        <tbody>
+          {items.map((it, idx) => {
+            const divider = idx < items.length - 1 ? `1px solid ${C.border}` : "none";
+            return (
+              <tr key={it.id}>
+                <th
+                  scope="row"
+                  className="w-[42%] px-3 py-3 text-left align-middle font-bold text-white sm:w-[32%] sm:px-5"
+                  style={{
+                    background: "linear-gradient(90deg, #3B0E63 0%, #6A1B9A 100%)",
+                    borderBottom: idx < items.length - 1 ? "1px solid rgba(255,255,255,0.25)" : "none",
+                  }}
+                >
+                  <span className="flex items-center gap-3 sm:gap-5">
+                    <Ico d={overviewIcon(it.label)} className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
+                    <span className="min-w-0 break-words">{it.label || "—"}</span>
+                  </span>
+                </th>
+                <td
+                  className="px-4 py-3 align-middle font-medium sm:px-8"
+                  style={{ color: C.text, background: "white", borderBottom: divider }}
+                >
+                  {it.value ? <RichHtml content={it.value} /> : "—"}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function CourseHighlights({ section }: { section?: PageSection }) {
+  if (!section?.table) return null;
+  return (
+    <section id={section.id} className="scroll-mt-24">
+      <SectionHeading>{section.label || "Course Overview"}</SectionHeading>
+      <div className="mt-3">
+        <OverviewTable table={section.table} />
       </div>
     </section>
   );
@@ -1026,6 +1103,12 @@ function UniversitiesSection({ universities = [] }: { universities: any[] }) {
 export function CourseProgramPage({ course }: { course: CourseDetail }) {
   const facts = useMemo(() => buildFacts(course), [course]);
   const sections = useMemo(() => buildSections(course), [course]);
+  // The "Course Overview" table renders in its own slot; keep it out of the generic flow.
+  const overviewSection = useMemo(
+    () => sections.find((s) => s.kind === "table" && /overview/i.test(s.label)),
+    [sections],
+  );
+  const flowSections = useMemo(() => sections.filter((s) => s !== overviewSection), [sections, overviewSection]);
   const careerRoles = useMemo(
     () => splitCareerRoles(course.careerOpportunities || findTableValue(course.tables, ["career"])),
     [course.careerOpportunities, course.tables],
@@ -1073,9 +1156,9 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
 
       <div className="era-shell grid gap-6 py-6 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(280px,320px)] lg:gap-7 xl:grid-cols-[minmax(0,1fr)_360px]">
        <div className="order-2 min-w-0 space-y-8 sm:space-y-10 lg:order-1">
-        {sections.slice(0, 1).map((section) => renderSection(section))}
+        {flowSections.slice(0, 1).map((section) => renderSection(section))}
 
-        <CourseHighlights facts={facts} />
+        <CourseHighlights section={overviewSection} />
 
         <AdmissionProcess />
 
@@ -1084,7 +1167,7 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
 
         <UniversitiesSection universities={course.universities} />
 
-        {sections.slice(1).map((section) => renderSection(section))}
+        {flowSections.slice(1).map((section) => renderSection(section))}
 
        </div>
 
