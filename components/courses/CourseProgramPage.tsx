@@ -468,7 +468,7 @@ function SpecializationsSection({
   const base = course.slug || course.id;
   const th = "px-3 py-3 text-left text-sm font-bold text-white sm:px-4";
   return (
-    <SectionCard id={section.id} title="Popularsd Specializations">
+    <SectionCard id={section.id} title="Popular Specializations">
       <div className="overflow-hidden rounded-xl border" style={{ borderColor: C.border }}>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
@@ -476,6 +476,7 @@ function SpecializationsSection({
               <tr style={{ background: GRAD }}>
                 <th className={`${th} w-14 text-center`}>No.</th>
                 <th className={th}>Specializations</th>
+                <th className={`${th} text-center`}>Universities</th>
                 <th className={`${th} text-center`}>Know More</th>
               </tr>
             </thead>
@@ -492,6 +493,11 @@ function SpecializationsSection({
                           {spec.shortName }
                         </span>
                       )}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-center font-semibold sm:px-4" style={{ color: C.text }}>
+                      {typeof spec.universityCount === "number"
+                        ? `${spec.universityCount} ${spec.universityCount === 1 ? "University" : "Universities"}`
+                        : "—"}
                     </td>
                     <td className="px-3 py-2.5 text-center sm:px-4">
                       {target && base ? (
@@ -1165,7 +1171,7 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
         <SpecializationsSection section={sections[2]} course={course} />
         {/* <ComparisonTable /> */}
 
-        <UniversitiesSection universities={course.universities} />
+        <UniversitiesSection universities={course?.universities || []} />
 
         {flowSections.slice(1).map((section) => renderSection(section))}
 

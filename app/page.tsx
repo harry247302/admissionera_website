@@ -65,10 +65,12 @@ export default function Home() {
   return (
     <main id="main" className="flex-1 bg-white">
       <HeroCarousel />
-      <CourseDiscoverySection />
       <CourseFilterSection />
+      <AdmissionEraAISection/>
+      <CourseDiscoverySection />
       <TopUniversitiesSection />
       <FeaturedVideosSection />
+
 
 
       <div className="relative isolate overflow-hidden bg-white">
@@ -80,7 +82,6 @@ export default function Home() {
       <div className="relative isolate overflow-hidden bg-white">
         <SideWaves2 src="/assets/admissionera/decor/wave2.png" />
         <BenefitsSection />
-        <AdmissionEraAISection/>
       </div>
 
       <CTASection />

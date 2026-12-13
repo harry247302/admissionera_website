@@ -112,6 +112,10 @@ export function normalizeCourseDetail(row: Raw = {}): CourseDetail {
       code: str(s.code),
       shortName: pick(s, "short_name", "shortName"),
       description: str(s.description),
+      universityCount:
+        s.university_count != null && Number.isFinite(Number(s.university_count))
+          ? Number(s.university_count)
+          : undefined,
     }));
 
   // const universities: UniversityDetail[] = asArray(row.universities).map((u) => ({
