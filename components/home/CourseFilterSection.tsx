@@ -36,6 +36,10 @@ const LEVEL_NAV_ITEMS: {
   { label: "Certificate", badge: "Skill Programs", level: "Certificate", icon: "cert", heading: "Certificate" },
   { label: "Diploma", badge: "After 12th", level: "Diploma", icon: "diploma", heading: "Diploma" },
   { label: "Counselling Courses", badge: "Career Guidance", level: "After 10th", icon: "guide", heading: "Counselling" },
+  { label: "Executive Education", badge: "Working Professionals & CXOs", level: "Executive Education", icon: "other", heading: "Executive Education" },
+  { label: "Doctorate/Ph.D.", badge: "Get Dr. Title (After UG + Work Ex)", level: "Doctorate/Ph.D.", icon: "other", heading: "Doctorate/Ph.D." },
+  { label: "Gen AI/Agentic AI", badge: "Get Gen AI/Agentic AI Title (After UG + Work Ex)", level: "Gen AI/Agentic AI", icon: "other", heading: "Gen AI/Agentic AI" },
+  { label: "Skilling & Certificate", badge: "Get Skilling & Certificate Title (After UG + Work Ex)", level: "Skilling & Certificate", icon: "other", heading: "Skilling & Certificate" },
 ];
 
 const INITIAL_FILTERS: DiscoveryFilters = { ...DEFAULT_FILTERS, levels: ["Post Graduation"] };
@@ -269,7 +273,7 @@ function CategoryNavigation({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block whitespace-nowrap text-sm font-bold leading-5 lg:whitespace-normal">{item.label}</span>
-                  <span className={`mt-0.5 block whitespace-nowrap text-[11px] ${active ? "text-white/75" : "text-slate-500"}`}>
+                  <span className={`mt-0.5 block whitespace-nowwrap w-[150px] text-[11px] ${active ? "text-white/75" : "text-slate-500"}`}>
                     {item.badge}
                   </span>
                 </span>
