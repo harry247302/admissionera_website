@@ -1145,8 +1145,8 @@ export function CourseProgramPage({ course }: { course: CourseDetail }) {
         return <ContentSection key={section.id} section={section} />;
       case "table":
         return <TableSection key={section.id} section={section} />;
-      case "specializations":
-        return <SpecializationsSection key={section.id} section={section} course={course} />;
+      // case "specializations":
+      //   return <SpecializationsSection key={section.id} section={section} course={course} />;
       case "faqs":
         return (
           <SectionCard key={section.id} id={section.id} title="Frequently Asked Questions">

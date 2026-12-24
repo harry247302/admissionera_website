@@ -68,6 +68,7 @@ type ApiUniversity = {
   id?: string | number;
   uuid?: string;
   name?: string;
+  title?: string;
   code?: string;
   short_name?: string;
   type?: string;
@@ -79,6 +80,7 @@ type ApiUniversity = {
   world_rank?: number | null;
   grade?: string;
   course_count?: number;
+  total?: number;
   status?: string;
   is_deleted?: boolean;
 };
@@ -126,7 +128,7 @@ export function mapApiUniversity(row: ApiUniversity): DiscoveryUniversity {
   return {
     id: String(row.uuid || row.id || ""),
     uuid: String(row.uuid || row.id || ""),
-    name: row.name || "University",
+    name: row.name || row.title || "University",
     shortName: row.short_name || row.code || "",
     type: row.type || "",
     location,
@@ -137,7 +139,7 @@ export function mapApiUniversity(row: ApiUniversity): DiscoveryUniversity {
     ratings: parseRating(row.ratings),
     worldRank: row.world_rank ?? null,
     grade: row.grade || "",
-    courseCount: Number(row.course_count || 0),
+    courseCount: Number(row.course_count || row.total || 0),
     status: row.status || "ACTIVE",
   };
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { MapPin, ShieldCheck, Award, Monitor, Layers, Users } from "lucide-react";
 import { fetchDiscoveryUniversities, type DiscoveryUniversity } from "@/lib/universities";
 
 async function loadUniversities(): Promise<DiscoveryUniversity[]> {
@@ -13,58 +14,116 @@ async function loadUniversities(): Promise<DiscoveryUniversity[]> {
   }
 }
 
+const STATS = [
+  { icon: ShieldCheck, label: "UGC-Approved\nUniversities" },
+  { icon: Award, label: "NAAC Accredited\nUniversities" },
+  { icon: Monitor, label: "100+ Online\nUniversities" },
+  { icon: Layers, label: "500+\nPrograms" },
+  { icon: Users, label: "Flexible &\nCareer-Focused Learning" },
+];
+
 export async function CoursesSection() {
   const universities = await loadUniversities();
   if (!universities.length) return null;
 
   return (
-    <section className="py-10 lg:py-3" aria-labelledby="top-rated-universities-heading">
+    <section className="py-10 lg:py-14" aria-labelledby="top-rated-universities-heading">
       <div className="era-shell">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f8035c]">
-              <span className="h-1.5 w-1.5 rounded-full bg-pink-600" aria-hidden />
-              Top Universities
-            </p>
-            <h2
-              id="top-rated-universities-heading"
-              className="mt-1.5 text-2xl font-bold tracking-[-0.02em] text-era-dark sm:text-[1.65rem]"
-            >
-              Top Rated Universities
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Explore leading universities trusted by thousands of students.
-            </p>
-          </div>
-          <Link
-            href="/universities"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md text-sm font-semibold text-red-600 transition hover:gap-2.5 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 sm:mt-5"
+
+        {/* Heading */}
+        <div className="text-center">
+          <h2
+            id="top-rated-universities-heading"
+            className="text-3xl font-extrabold leading-tight tracking-tight text-era-dark sm:text-4xl lg:text-[2.6rem]"
           >
-            View All Universities <span aria-hidden>→</span>
-          </Link>
+            India&apos;s Leading{" "}
+            <span className="bg-gradient-to-r from-[#f8035c] to-[#7c3aed] bg-clip-text text-transparent">
+              Top Rated and Popular
+            </span>{" "}
+            Universities
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-500 sm:text-base">
+            Explore UGC-approved and NAAC-accredited universities offering a wide range of online and
+            distance programs with flexible learning, industry-relevant courses and recognized degrees.
+          </p>
         </div>
 
-        <ul className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
+        {/* Stats bar */}
+        <div className="mt-8 flex flex-wrap justify-center gap-px overflow-hidden rounded-2xl border border-purple-100 bg-purple-100 shadow-sm">
+          {STATS.map(({ icon: Icon, label }) => (
+            <div
+              key={label}
+              className="flex flex-1 basis-[calc(50%-1px)] items-center gap-3 bg-purple-50 px-5 py-4 sm:basis-auto"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
+                <Icon className="h-5 w-5 text-[#7c3aed]" aria-hidden />
+              </span>
+              <p className="whitespace-pre-line text-xs font-semibold leading-snug text-slate-700">
+                {label}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Cards grid */}
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {universities.map((uni) => (
             <li key={uni.uuid}>
               <Link
                 href={`/universities/${uni.uuid}`}
-                title={uni.name}
                 aria-label={uni.name}
-                className="flex aspect-[4/3] items-center justify-center rounded-xl border border-slate-200 bg-white p-3 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_24px_rgba(23,19,74,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-era-primary focus-visible:ring-offset-2"
+                className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_24px_rgba(23,19,74,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed] focus-visible:ring-offset-2"
               >
-                <Image
-                  src={uni.logo}
-                  alt={`${uni.name} logo`}
-                  width={120}
-                  height={80}
-                  unoptimized
-                  className="h-full w-full object-contain"
-                />
+                {/* Logo */}
+                <div className="flex h-16 items-center justify-center">
+                  <Image
+                    src={uni.logo}
+                    alt={`${uni.name} logo`}
+                    width={120}
+                    height={64}
+                    unoptimized
+                    className="max-h-16 w-full object-contain"
+                  />
+                </div>
+
+                {/* Courses badge */}
+                {uni.courseCount > 0 && (
+                  <span className="mt-3 inline-block self-start rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-700">
+                    {uni.courseCount} {uni.courseCount === 1 ? "Course" : "Courses"}
+                  </span>
+                )}
+
+                {/* Name */}
+                <p className="mt-1.5 line-clamp-2 text-xs font-medium leading-snug text-slate-700">
+                  {uni.name}
+                </p>
+
+                {/* Location */}
+                {uni.location && (
+                  <p className="mt-1.5 flex items-start gap-1 text-[10px] leading-tight text-slate-400">
+                    <MapPin className="mt-px h-3 w-3 shrink-0 text-[#f8035c]" aria-hidden />
+                    <span className="line-clamp-1">{uni.location}</span>
+                  </p>
+                )}
               </Link>
+
             </li>
+
+
           ))}
+           <li >
+            <Link
+              href="/universities"
+              className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_24px_rgba(23,19,74,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7c3aed] focus-visible:ring-offset-2"
+              >
+              View More Universities <span aria-hidden>→</span>
+            </Link>
+
+          </li>
         </ul>
+        
+
+
       </div>
     </section>
   );

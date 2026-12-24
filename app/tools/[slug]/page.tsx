@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { InnerPage } from "@/components/InnerPage";
 import { CounsellorProfile } from "@/components/counsellors/CounsellorProfile";
+import { CourseFinderChat } from "@/components/tools/CourseFinderChat";
 import { counsellorName, fetchCounsellorById, type Counsellor } from "@/lib/admissionExperts";
 
 const COPY: Record<string, { title: string; description: string }> = {
@@ -31,15 +32,30 @@ export default async function ToolPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ expert?: string | string[] }>;
+  searchParams: Promise<{
+    expert?: string | string[];
+    course?: string | string[];
+    specialization?: string | string[];
+    q?: string | string[];
+  }>;
 }) {
   const { slug } = await params;
-  const { expert } = await searchParams;
-  const expertId = Array.isArray(expert) ? expert[0] : expert;
+  const query = await searchParams;
+  const read = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) || "";
+  const expertId = read(query.expert);
+  const starter = [read(query.q), read(query.course), read(query.specialization)].filter(Boolean).join(" ");
   const page = COPY[slug] ?? {
     title: "Tools",
     description: "AdmissionEra decision tools for courses, universities and careers.",
   };
+
+  if (slug === "course-finder" && !expertId) {
+    return (
+      <InnerPage title={page.title} description={page.description}>
+        <CourseFinderChat initialPrompt={starter} />
+      </InnerPage>
+    );
+  }
 
   if (slug !== "course-finder" || !expertId) {
     return <InnerPage title={page.title} description={page.description} />;

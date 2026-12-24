@@ -36,10 +36,10 @@ const LEVEL_NAV_ITEMS: {
   { label: "Certificate", badge: "Skill Programs", level: "Certificate", icon: "cert", heading: "Certificate" },
   { label: "Diploma", badge: "After 12th", level: "Diploma", icon: "diploma", heading: "Diploma" },
   { label: "Counselling Courses", badge: "Career Guidance", level: "After 10th", icon: "guide", heading: "Counselling" },
-  { label: "Executive Education", badge: "Working Professionals & CXOs", level: "Executive Education", icon: "other", heading: "Executive Education" },
-  { label: "Doctorate/Ph.D.", badge: "Get Dr. Title (After UG + Work Ex)", level: "Doctorate/Ph.D.", icon: "other", heading: "Doctorate/Ph.D." },
-  { label: "Gen AI/Agentic AI", badge: "Get Gen AI/Agentic AI Title (After UG + Work Ex)", level: "Gen AI/Agentic AI", icon: "other", heading: "Gen AI/Agentic AI" },
-  { label: "Skilling & Certificate", badge: "Get Skilling & Certificate Title (After UG + Work Ex)", level: "Skilling & Certificate", icon: "other", heading: "Skilling & Certificate" },
+  { label: "Executive Education", badge: "Working Professionals & CXOs", level: "Post Graduation", icon: "cap", heading: "Executive Education" },
+  { label: "Doctorate/Ph.D.", badge: "Get Dr. Title (After UG + Work Ex)", level: "Doctorate / Ph.D.", icon: "cap", heading: "Doctorate/Ph.D." },
+  { label: "Gen AI/Agentic AI", badge: "Get Gen AI/Agentic AI Title (After UG + Work Ex)", level: "Certificate", icon: "cert", heading: "Gen AI/Agentic AI" },
+  { label: "Skilling & Certificate", badge: "Get Skilling & Certificate Title (After UG + Work Ex)", level: "Certificate", icon: "cert", heading: "Skilling & Certificate" },
 ];
 
 const INITIAL_FILTERS: DiscoveryFilters = { ...DEFAULT_FILTERS, levels: ["Post Graduation"] };
@@ -235,6 +235,7 @@ function HeaderIllustration() {
   );
 }
 
+
 function CategoryNavigation({
   draft,
   setDraft,
@@ -244,9 +245,21 @@ function CategoryNavigation({
 }) {
   return (
     <nav aria-label="Course categories">
-      <ul className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
-        {LEVEL_NAV_ITEMS.map((item) => {
+      <div className="mb-3 hidden px-3 pt-2 lg:block">
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#9B87AA]">
+          Explore Programs
+        </p>
+        <h3 className="mt-1 text-[17px] font-extrabold text-[#29103D]">
+          Course Categories
+        </h3>
+        <div className="mt-2 h-1 w-10 rounded-full bg-gradient-to-r from-[#64158B] to-[#E52279]" />
+      </div>
+
+      <ul className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:gap-1.5 lg:overflow-visible lg:px-0 lg:pb-0">
+        {LEVEL_NAV_ITEMS.map((item, index) => {
           const active = draft.levels.includes(item.level);
+          const pink = index % 2 !== 0;
+
           return (
             <li key={item.label} className="shrink-0 snap-start lg:shrink">
               <button
@@ -258,30 +271,65 @@ function CategoryNavigation({
                   }))
                 }
                 aria-pressed={active}
-                className={`group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition duration-200 lg:gap-2.5 lg:py-3.5 ${
+                className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl border px-3 py-2.5 text-left transition-all duration-300 ease-out lg:gap-3 lg:py-3 ${
                   active
-                    ? "border-transparent bg-gradient-to-br from-[#440F76] to-[#5b1d95] text-white shadow-[0_12px_26px_rgba(68,15,118,0.28)]"
-                    : "border-[#eee8f6] bg-white text-[#1d1340] hover:border-[#dccdf0] hover:bg-[#faf7fe]"
+                    ? "border-transparent bg-gradient-to-r from-[#4B126F] via-[#64158B] to-[#8A218B] text-white shadow-[0_8px_20px_rgba(75,18,111,0.20)]"
+                    : "border-[#F0E7F5] bg-white text-[#29103D] hover:-translate-y-0.5 hover:border-[#E4C6E9] hover:bg-gradient-to-r hover:from-[#F8F1FC] hover:to-[#FFF5FA] hover:shadow-[0_5px_14px_rgba(75,18,111,0.06)]"
                 }`}
               >
+                {/* Active indicator */}
                 <span
-                  className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition lg:h-10 lg:w-10 ${
-                    active ? "bg-white/15 text-white" : "bg-[#f3edfb] text-[#440F76]"
+                  className={`absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full transition-all duration-300 ${
+                    active
+                      ? "bg-[#F472B6]"
+                      : "bg-transparent group-hover:bg-[#E52279]"
+                  }`}
+                />
+
+                {/* Category icon */}
+                <span
+                  className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-300 lg:h-10 lg:w-10 ${
+                    active
+                      ? "bg-white/15 text-white"
+                      : pink
+                        ? "bg-[#FCEAF3] text-[#E52279] group-hover:bg-[#E52279] group-hover:text-white"
+                        : "bg-[#F3E8FA] text-[#64158B] group-hover:bg-[#64158B] group-hover:text-white"
                   }`}
                 >
                   <LevelIcon type={item.icon} />
                 </span>
+
+                {/* Category text */}
                 <span className="min-w-0 flex-1">
-                  <span className="block whitespace-nowrap text-sm font-bold leading-5 lg:whitespace-normal">{item.label}</span>
-                  <span className={`mt-0.5 block whitespace-nowwrap w-[150px] text-[11px] ${active ? "text-white/75" : "text-slate-500"}`}>
+                  <span className="block whitespace-nowrap text-[13px] font-bold leading-5 lg:whitespace-normal lg:text-[13px]">
+                    {item.label}
+                  </span>
+
+                  <span
+                    className={`mt-0.5 block max-w-[150px] truncate text-[10px] font-medium transition-colors duration-300 lg:max-w-none ${
+                      active
+                        ? "text-white/75"
+                        : "text-[#92829F] group-hover:text-[#8A218B]"
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 </span>
-                <ChevronIcon
-                  className={`hidden h-4 w-4 shrink-0 transition group-hover:translate-x-0.5 lg:block ${
-                    active ? "text-white" : "text-slate-400 group-hover:text-[#440F76]"
-                  }`}
-                />
+
+                {/* Active dot / Chevron */}
+                <span className="flex shrink-0 items-center justify-center">
+                  {active ? (
+                    <span className="h-2 w-2 rounded-full bg-[#F472B6] shadow-[0_0_8px_rgba(244,114,182,0.6)]" />
+                  ) : (
+                    <ChevronIcon
+                      className={`hidden h-4 w-4 transition-all duration-300 group-hover:translate-x-0.5 lg:block ${
+                        pink
+                          ? "text-[#C4A5C9] group-hover:text-[#E52279]"
+                          : "text-[#B8A5C5] group-hover:text-[#64158B]"
+                      }`}
+                    />
+                  )}
+                </span>
               </button>
             </li>
           );
@@ -290,6 +338,7 @@ function CategoryNavigation({
     </nav>
   );
 }
+
 
 const TILE_TONES = [
   { circle: "bg-[#ffe8f1]", icon: "text-[#e11d74]" },

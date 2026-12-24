@@ -30,11 +30,17 @@ const B = {
 const SAVED_KEY = "admissionera:saved-courses";
 const SAVED_EVENT = "admissionera:saved-courses-change";
 
+let _savedRaw: string | null = undefined as unknown as null;
+let _savedCache: string[] = [];
+
 function readSaved(): string[] {
   try {
     const raw = localStorage.getItem(SAVED_KEY);
+    if (raw === _savedRaw) return _savedCache;
+    _savedRaw = raw;
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.map(String) : [];
+    _savedCache = Array.isArray(parsed) ? parsed.map(String) : [];
+    return _savedCache;
   } catch {
     return [];
   }
@@ -46,6 +52,48 @@ function subscribeSaved(cb: () => void) {
   return () => {
     window.removeEventListener("storage", cb);
     window.removeEventListener(SAVED_EVENT, cb);
+  };
+}
+
+// ─── Persistence helpers (compare cart) ───────────────────────────────────────
+const COMPARE_KEY = "admissionera:compare-cart";
+const COMPARE_EVENT = "admissionera:compare-cart-change";
+const COMPARE_MAX = 5;
+
+type CompareItem = {
+  uuid: string;           // university_uuid — dedup key & API param
+  name: string;           // university_name
+  logo: string | null;
+  courseName: string | null;
+  courseUuid: string | null;
+  courseLevel: string | null;
+};
+
+const EMPTY_COMPARE: CompareItem[] = [];
+function getServerCompare() { return EMPTY_COMPARE; }
+
+let _compareRaw: string | null = undefined as unknown as null;
+let _compareCache: CompareItem[] = EMPTY_COMPARE;
+
+function readCompare(): CompareItem[] {
+  try {
+    const raw = localStorage.getItem(COMPARE_KEY);
+    if (raw === _compareRaw) return _compareCache;
+    _compareRaw = raw;
+    const parsed = raw ? JSON.parse(raw) : [];
+    _compareCache = Array.isArray(parsed) ? parsed : EMPTY_COMPARE;
+    return _compareCache;
+  } catch {
+    return EMPTY_COMPARE;
+  }
+}
+
+function subscribeCompare(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(COMPARE_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(COMPARE_EVENT, cb);
   };
 }
 
@@ -189,6 +237,221 @@ function BookmarkBtn({ id }: { id: string }) {
           {toast}
         </span>
       )}
+    </div>
+  );
+}
+
+// ─── Compare cart button ──────────────────────────────────────────────────────
+function CompareBtn({ uuid, name, logo, courseName, courseUuid, courseLevel }: CompareItem) {
+  const cart = useSyncExternalStore(subscribeCompare, readCompare, getServerCompare);
+  const inCart = cart.some((c) => c.uuid === uuid);
+  const full = cart.length >= COMPARE_MAX;
+  const [toast, setToast] = useState("");
+
+  function toggle() {
+    try {
+      const list = readCompare();
+      let next: CompareItem[];
+      if (inCart) {
+        next = list.filter((c) => c.uuid !== uuid);
+      } else {
+        if (list.length >= COMPARE_MAX) return;
+        next = [...list, { uuid, name, logo, courseName, courseUuid, courseLevel }];
+      }
+      localStorage.setItem(COMPARE_KEY, JSON.stringify(next));
+      _compareRaw = null; // bust cache so readCompare re-parses
+      window.dispatchEvent(new Event(COMPARE_EVENT));
+      setToast(inCart ? "Removed" : "Added to compare!");
+      window.setTimeout(() => setToast(""), 1800);
+    } catch {
+      /* noop */
+    }
+  }
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={toggle}
+        disabled={full && !inCart}
+        aria-pressed={inCart}
+        aria-label={inCart ? "Remove from compare" : "Add to compare"}
+        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-[12px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40"
+        style={{
+          borderColor: inCart ? B.pink : B.border,
+          color: inCart ? B.pink : B.muted,
+          background: inCart ? "#FFF0F7" : B.white,
+        }}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+          strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+          <path d="M9 17H7A5 5 0 0 1 7 7h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8" />
+        </svg>
+        {inCart ? "Remove" : "Add to Compare"}
+      </button>
+      {toast && (
+        <span
+          className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white"
+          style={{ background: B.pink }}
+        >
+          {toast}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ─── Compare cart floating panel ─────────────────────────────────────────────
+function CompareCartBar() {
+  const cart = useSyncExternalStore(subscribeCompare, readCompare, getServerCompare);
+  const [expanded, setExpanded] = useState(false);
+
+  function removeItem(uuid: string) {
+    try {
+      const next = readCompare().filter((c) => c.uuid !== uuid);
+      localStorage.setItem(COMPARE_KEY, JSON.stringify(next));
+      _compareRaw = null;
+      window.dispatchEvent(new Event(COMPARE_EVENT));
+    } catch { /* noop */ }
+  }
+
+  function clearCart() {
+    try {
+      localStorage.removeItem(COMPARE_KEY);
+      _compareRaw = null;
+      window.dispatchEvent(new Event(COMPARE_EVENT));
+    } catch { /* noop */ }
+  }
+
+  if (cart.length === 0) return null;
+
+  const ids = cart.map((c) => c.uuid).join(",");
+  const canCompare = cart.length >= 2;
+
+  return (
+    <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 w-[calc(100vw-2rem)] max-w-2xl">
+      <div
+        className="overflow-hidden rounded-2xl"
+        style={{ boxShadow: "0 8px 40px rgba(89,21,154,0.28)", border: "1.5px solid rgba(255,255,255,0.3)" }}
+      >
+        {/* Expanded items list */}
+        {expanded && (
+          <div className="border-b" style={{ background: "#2A0A5E", borderColor: "rgba(255,255,255,0.12)" }}>
+            <div className="px-4 py-3">
+              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-widest text-white/50">
+                Selected for comparison
+              </p>
+              <div className="space-y-2">
+                {cart.map((item) => {
+                  const logoSrc = resolveMediaUrl(item.logo);
+                  const level = item.courseLevel ? prettyLevel(item.courseLevel) : null;
+                  return (
+                    <div key={item.uuid} className="flex items-center gap-3 rounded-xl px-3 py-2"
+                      style={{ background: "rgba(255,255,255,0.08)" }}>
+                      {/* Logo */}
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/20 bg-white">
+                        {logoSrc ? (
+                          <Image src={logoSrc} alt={item.name} fill className="object-contain p-0.5" unoptimized />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center" style={{ background: B.lavender }}>
+                            <svg viewBox="0 0 24 24" fill="none" stroke={B.purple} strokeWidth="2" className="h-4 w-4">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 10 5-10 5L2 8l10-5Z" />
+                            </svg>
+                          </div>
+                        )}
+                      </div>
+                      {/* Text */}
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13px] font-bold text-white">
+                          {item.courseName || "Course"}
+                        </p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate text-[11px] text-white/60">{item.name}</p>
+                          {level && (
+                            <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                              style={{ background: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.8)" }}>
+                              {level}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      {/* Remove */}
+                      <button type="button" onClick={() => removeItem(item.uuid)}
+                        aria-label="Remove"
+                        className="shrink-0 rounded-full p-1 text-white/50 transition hover:bg-white/10 hover:text-white">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                          strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                          <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bottom action bar */}
+        <div className="flex items-center gap-3 px-4 py-3" style={{ background: B.grad }}>
+          {/* Avatars */}
+          <button type="button" onClick={() => setExpanded(v => !v)}
+            className="flex -space-x-2 transition hover:opacity-80" aria-label="Toggle compare list">
+            {cart.map((item) => {
+              const logoSrc = resolveMediaUrl(item.logo);
+              return (
+                <div key={item.uuid}
+                  className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-white bg-white"
+                  title={item.courseName || item.name}>
+                  {logoSrc ? (
+                    <Image src={logoSrc} alt={item.name} fill className="object-contain p-0.5" unoptimized />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-purple-100">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#59159A" strokeWidth="2" className="h-4 w-4">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 10 5-10 5L2 8l10-5Z" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </button>
+
+          {/* Label */}
+          <button type="button" onClick={() => setExpanded(v => !v)}
+            className="min-w-0 flex-1 text-left transition hover:opacity-80">
+            <p className="text-[13px] font-bold text-white">
+              {cart.length} of {COMPARE_MAX} courses selected
+            </p>
+            <p className="text-[11px] text-white/70">
+              {canCompare ? "Tap to view • Ready to compare" : "Add 1 more to compare"}
+            </p>
+          </button>
+
+          {/* Clear */}
+          <button type="button" onClick={clearCart} aria-label="Clear all"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-white/60 transition hover:bg-white/15 hover:text-white">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+              strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+
+          {/* Compare CTA */}
+          <Link
+            href={canCompare ? `/compare?ids=${encodeURIComponent(ids)}` : "#"}
+            onClick={(e) => { if (!canCompare) e.preventDefault(); }}
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-4 text-[12.5px] font-bold transition hover:bg-white/90 disabled:opacity-50"
+            style={{ color: B.purple, opacity: canCompare ? 1 : 0.5, pointerEvents: canCompare ? "auto" : "none" }}
+          >
+            Compare All
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+              strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
@@ -496,7 +759,16 @@ function UniversityCard({ row }: { row: FilteredCourseRow }) {
               View Details
               <Svg d="M5 12h14M13 6l6 6-6 6" className="h-4 w-4" />
             </Link>
-
+            {row.university_uuid && (
+              <CompareBtn
+                uuid={row.university_uuid}
+                name={row.university_name || "University"}
+                logo={row.university_logo ?? null}
+                courseName={row.course_name ?? null}
+                courseUuid={row.course_uuid ?? null}
+                courseLevel={row.level ?? null}
+              />
+            )}
             {brochureHref ? (
               <a
                 href={brochureHref}
@@ -516,10 +788,9 @@ function UniversityCard({ row }: { row: FilteredCourseRow }) {
                 style={{ borderColor: B.purple, color: B.purple, minWidth: 120 }}
               >
                 <Svg d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" className="h-4 w-4" />
-                View Course
+                asdcsd
               </Link>
             )}
-
             <BookmarkBtn id={id} />
           </div>
         </div>
@@ -623,6 +894,16 @@ function GridCard({ row }: { row: FilteredCourseRow }) {
           >
             View Details
           </Link>
+          {row.university_uuid && (
+            <CompareBtn
+              uuid={row.university_uuid}
+              name={row.university_name || "University"}
+              logo={row.university_logo ?? null}
+              courseName={row.course_name ?? null}
+              courseUuid={row.course_uuid ?? null}
+              courseLevel={row.level ?? null}
+            />
+          )}
           <BookmarkBtn id={id} />
         </div>
       </div>
@@ -814,6 +1095,7 @@ export function FilteredCourseResults({
       )}
 
       <RecommendationsBanner />
+      <CompareCartBar />
     </div>
   );
 }
