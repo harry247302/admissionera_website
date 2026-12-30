@@ -1,7 +1,11 @@
+import { exploreProgramNav } from "@/lib/programNav";
+import { topUniversityNav } from "@/lib/universities";
+
 export type NavLink = {
   label: string;
   href: string;
   description?: string;
+  children?: NavLink[];
 };
 
 export type NavItem = {
@@ -14,49 +18,17 @@ export const NAV_ITEMS: NavItem[] = [
   {
     label: "Explore Programs",
     href: "/programs",
-    children: [
-      {
-        label: "Undergraduate Programs",
-        href: "/programs/undergraduate",
-        description: "Bachelor’s degrees after 12th",
-      },
-      {
-        label: "Postgraduate Programs",
-        href: "/programs/postgraduate",
-        description: "Master’s, MBA and professional degrees",
-      },
-      {
-        label: "Online Programs",
-        href: "/programs/online",
-        description: "Flexible degrees you can study from anywhere",
-      },
-      {
-        label: "Study Abroad",
-        href: "/programs/study-abroad",
-        description: "International universities and pathways",
-      },
-    ],
+    children: exploreProgramNav(),
   },
   {
     label: "Top Universities",
-    href: "/universities",
-    children: [
-      {
-        label: "Indian Universities",
-        href: "/universities/india",
-        description: "IITs, NITs, central and private universities",
-      },
-      {
-        label: "International Universities",
-        href: "/universities/international",
-        description: "USA, UK, Canada, Europe and more",
-      },
-      {
-        label: "Featured Universities",
-        href: "/universities/featured",
-        description: "Handpicked campuses with strong outcomes",
-      },
-    ],
+    href: "",
+    children: topUniversityNav(),
+  },
+  {
+    label: "Explore Universities",
+    href: "",
+    children: topUniversityNav(),
   },
  
   {

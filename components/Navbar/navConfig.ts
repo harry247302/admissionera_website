@@ -1,28 +1,32 @@
 import type { ComponentType, SVGProps } from "react";
 import {
   AboutIcon,
-  HomeIcon,
   ProgramsIcon,
   ToolsIcon,
   UniversitiesIcon,
 } from "@/components/icons";
-import type { NavItem } from "@/lib/navigation";
+import { NAV_ITEMS, type NavItem } from "@/lib/navigation";
 
 export const NAV_ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
-  Home: HomeIcon,
   "Explore Programs": ProgramsIcon,
   "Top Universities": UniversitiesIcon,
-  Tools: ToolsIcon,
-  "About Us": AboutIcon,
+  "Explore Universities": UniversitiesIcon,
+  "Our Resources": AboutIcon,
+  Blog: AboutIcon,
+  Contact: AboutIcon,
+  Compare: ToolsIcon,
 };
 
+function navItem(label: string, href: string): NavItem {
+  return NAV_ITEMS.find((item) => item.label === label) ?? { label, href };
+}
+
 export const PRIMARY_NAV: NavItem[] = [
-  { label: "Colleges", href: "/universities" },
-  { label: "Courses", href: "/programs" },
-  { label: "Exams", href: "/search?q=Exams" },
-  { label: "Admission", href: "/programs" },
-  { label: "Scholarships", href: "/search?q=Scholarships" },
-  { label: "Guidance", href: "/tools" },
-  { label: "Blogs", href: "/blogs" },
-  { label: "Resources", href: "/about" },
+  navItem("Explore Programs", "/programs"),
+  navItem("Top Universities", "/universities"),
+  navItem("Explore Universities", "/universities"),
+  // { label: "Our Resources", href: "/about" },
+  { label: "Blog", href: "/blogs" },
+  { label: "Contact", href: "/contact" },
+  { label: "Compare", href: "/#compare" },
 ];

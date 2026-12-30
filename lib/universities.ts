@@ -26,6 +26,8 @@ export type DiscoveryUniversity = {
 
 const UNIVERSITIES_API_URL =
   "https://backend.admissionera.com/api/academic/universities";
+const TOP_RATED_UNIVERSITIES_API_URL =
+  "https://backend.admissionera.com/api/academic/top-rated-universities";
 const MEDIA_BASE_URL = "https://backend.admissionera.com";
 
 const INDIAN_STATES = [
@@ -144,6 +146,33 @@ export function mapApiUniversity(row: ApiUniversity): DiscoveryUniversity {
   };
 }
 
+export async function fetchTopRatedUniversities(): Promise<DiscoveryUniversity[]> {
+  const res = await fetch(TOP_RATED_UNIVERSITIES_API_URL, {
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to load top rated universities");
+  }
+
+  const payload = await res.json();
+  const rows = (payload?.data || payload?.universities || []) as ApiUniversity[];
+
+  return rows.map(mapApiUniversity).filter((uni) => uni.uuid);
+}
+
+export function topUniversityNav(universities: DiscoveryUniversity[] = []) {
+  return universities.map((uni) => ({
+    label: uni.name,
+    href: `/universities/${uni.uuid}`,
+  }));
+  //   description: [uni.grade ? `Grade ${uni.grade}` : "", uni.location]
+  //     .filter(Boolean)
+  //     .join(" · "),
+  // }));
+}
+
 export async function fetchDiscoveryUniversities(): Promise<DiscoveryUniversity[]> {
   const res = await fetch(`${UNIVERSITIES_API_URL}?limit=100`, {
     headers: { Accept: "application/json" },
@@ -161,6 +190,41 @@ export async function fetchDiscoveryUniversities(): Promise<DiscoveryUniversity[
     .filter((row) => row && row.is_deleted !== true)
     .map(mapApiUniversity)
     .filter((uni) => uni.uuid);
+}
+
+export async function fetchAllUniversities(): Promise<DiscoveryUniversity[]> {
+  const universities: DiscoveryUniversity[] = [];
+  let page = 1;
+  let pages = 1;
+
+  while (page <= pages) {
+    const res = await fetch(`${UNIVERSITIES_API_URL}?limit=100&page=${page}`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    const payload = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(payload?.message || "Failed to load universities");
+    }
+
+    const rows = (payload?.universities || payload?.data || []) as ApiUniversity[];
+    universities.push(
+      ...rows
+        .filter((row) => row && row.is_deleted !== true)
+        .map(mapApiUniversity)
+        .filter((uni) => uni.uuid),
+    );
+
+    pages = Math.max(1, Number(payload?.pagination?.pages) || 1);
+    page += 1;
+  }
+
+  const seen = new Set<string>();
+  return universities.filter((uni) => {
+    if (seen.has(uni.uuid)) return false;
+    seen.add(uni.uuid);
+    return true;
+  });
 }
 
 export type UniversityCardDetails = {

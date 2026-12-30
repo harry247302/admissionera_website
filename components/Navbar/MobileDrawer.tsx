@@ -6,6 +6,8 @@ import { useEffect, useId, useState } from "react";
 import { ChevronDownIcon, CloseIcon, SparkleIcon, UserIcon } from "@/components/icons";
 import { DRAWER_SECTIONS } from "@/lib/navigation";
 import { NAV_ICONS, PRIMARY_NAV } from "@/components/Navbar/navConfig";
+import { useExploreProgramNav } from "@/components/Navbar/useExploreProgramNav";
+import { useAllUniversityNav, useTopUniversityNav } from "@/components/Navbar/useTopUniversityNav";
 import { SearchOverlay } from "@/components/Search/SearchOverlay";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -19,7 +21,17 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   const { user } = useAuth();
   const titleId = useId();
   const [openSection, setOpenSection] = useState<string | null>(null);
+  const [openChild, setOpenChild] = useState<string | null>(null);
   const visibleSection = open ? openSection : null;
+  const { items: programItems } = useExploreProgramNav(
+    PRIMARY_NAV.find((item) => item.label === "Explore Programs")?.children ?? [],
+  );
+  const universityItems = useTopUniversityNav(
+    PRIMARY_NAV.find((item) => item.label === "Top Universities")?.children ?? [],
+  );
+  const allUniversityItems = useAllUniversityNav(
+    PRIMARY_NAV.find((item) => item.label === "Explore Universities")?.children ?? [],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -34,8 +46,10 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
     };
   }, [open, onClose]);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (href: string) => {
+    if (!href || href === "#") return false;
+    return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  };
 
   return (
     <div
@@ -79,8 +93,16 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
               {PRIMARY_NAV.map((item) => {
                 const Icon = NAV_ICONS[item.label];
                 const active = isActive(item.href);
+                const children =
+                  item.label === "Explore Programs"
+                    ? programItems
+                    : item.label === "Top Universities"
+                      ? universityItems
+                      : item.label === "Explore Universities"
+                        ? allUniversityItems
+                        : item.children;
 
-                return item.children ? (
+                return children ? (
                   <li key={item.label}>
                     <button
                       type="button"
@@ -102,23 +124,77 @@ export function MobileDrawer({ open, onClose }: MobileDrawerProps) {
                       className={`grid transition-[grid-template-rows] duration-200 ${visibleSection === item.label ? "grid-rows-[1fr] pb-2" : "grid-rows-[0fr]"}`}
                     >
                       <div className="overflow-hidden">
-                        <Link
-                          href={item.href}
-                          className="block rounded-xl px-3 py-2 pl-11 text-sm font-medium text-[#FF2D8E]"
-                          onClick={onClose}
-                        >
-                          View all
-                        </Link>
-                        {item.children.map((child) => (
+                        {item.href ? (
                           <Link
-                            key={child.href}
-                            href={child.href}
-                            className="block rounded-xl px-3 py-2 pl-11 text-sm text-[#17172A] hover:bg-[#F4EEFF]"
+                            href={item.href}
+                            className="block rounded-xl px-3 py-2 pl-11 text-sm font-medium text-[#FF2D8E]"
                             onClick={onClose}
                           >
-                            {child.label}
+                            View all
                           </Link>
-                        ))}
+                        ) : null}
+                        {children.length === 0 ? (
+                          <p className="px-3 py-2 pl-11 text-[13px] text-[#55556A]">
+                            Loading universities…
+                          </p>
+                        ) : null}
+                        {children.map((child) =>
+                          child.children ? (
+                            <div key={child.href}>
+                              <button
+                                type="button"
+                                className="flex w-full items-center justify-between rounded-xl px-3 py-2 pl-11 text-left text-sm text-[#17172A] hover:bg-[#F4EEFF]"
+                                aria-expanded={openChild === child.label}
+                                onClick={() =>
+                                  setOpenChild((current) =>
+                                    current === child.label ? null : child.label,
+                                  )
+                                }
+                              >
+                                <span>{child.label}</span>
+                                <ChevronDownIcon
+                                  className={`h-3.5 w-3.5 transition-transform ${openChild === child.label ? "rotate-180" : ""}`}
+                                />
+                              </button>
+                              {openChild === child.label ? (
+                                <div className="pb-1">
+                                  <Link
+                                    href={child.href}
+                                    className="block rounded-xl px-3 py-1.5 pl-16 text-[13px] font-medium text-[#FF2D8E]"
+                                    onClick={onClose}
+                                  >
+                                    View all
+                                  </Link>
+                                  {child.children.length ? (
+                                    child.children.map((nested) => (
+                                      <Link
+                                        key={`${nested.href}-${nested.label}`}
+                                        href={nested.href}
+                                        className="block rounded-xl px-3 py-1.5 pl-16 text-[13px] text-[#17172A] hover:bg-[#F4EEFF]"
+                                        onClick={onClose}
+                                      >
+                                        {nested.label}
+                                      </Link>
+                                    ))
+                                  ) : (
+                                    <p className="px-3 py-1.5 pl-16 text-[12px] text-[#55556A]">
+                                      No courses in this category yet.
+                                    </p>
+                                  )}
+                                </div>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              className="block rounded-xl px-3 py-2 pl-11 text-sm text-[#17172A] hover:bg-[#F4EEFF]"
+                              onClick={onClose}
+                            >
+                              {child.label}
+                            </Link>
+                          ),
+                        )}
                       </div>
                     </div>
                   </li>

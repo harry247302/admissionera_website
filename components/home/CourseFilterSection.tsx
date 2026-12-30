@@ -8,7 +8,6 @@ import {
   fetchDiscoveryCourses,
   formatFee,
   sortCourses,
-  type CourseLevel,
   type DiscoveryCourse,
   type DiscoveryFilters,
   type SortOption,
@@ -19,28 +18,13 @@ import {
   type HomeCourse,
 } from "@/lib/homeCourseCatalog";
 import { courseFilterHref } from "@/lib/courseFilters";
+import { PROGRAM_LEVEL_NAV } from "@/lib/programNav";
 
 type ViewMode = "grid" | "list";
 
 const PRIMARY = "#440F76";
 
-const LEVEL_NAV_ITEMS: {
-  label: string;
-  badge: string;
-  level: CourseLevel;
-  icon: "cap" | "book" | "cert" | "diploma" | "guide";
-  heading: string;
-}[] = [
-  { label: "PG Courses", badge: "After Graduation", level: "Post Graduation", icon: "cap", heading: "Post Graduation" },
-  { label: "UG Courses", badge: "After 12th", level: "Graduation", icon: "book", heading: "Under Graduation" },
-  { label: "Certificate", badge: "Skill Programs", level: "Certificate", icon: "cert", heading: "Certificate" },
-  { label: "Diploma", badge: "After 12th", level: "Diploma", icon: "diploma", heading: "Diploma" },
-  { label: "Counselling Courses", badge: "Career Guidance", level: "After 10th", icon: "guide", heading: "Counselling" },
-  { label: "Executive Education", badge: "Working Professionals & CXOs", level: "Post Graduation", icon: "cap", heading: "Executive Education" },
-  { label: "Doctorate/Ph.D.", badge: "Get Dr. Title (After UG + Work Ex)", level: "Doctorate / Ph.D.", icon: "cap", heading: "Doctorate/Ph.D." },
-  { label: "Gen AI/Agentic AI", badge: "Get Gen AI/Agentic AI Title (After UG + Work Ex)", level: "Certificate", icon: "cert", heading: "Gen AI/Agentic AI" },
-  { label: "Skilling & Certificate", badge: "Get Skilling & Certificate Title (After UG + Work Ex)", level: "Certificate", icon: "cert", heading: "Skilling & Certificate" },
-];
+const LEVEL_NAV_ITEMS = PROGRAM_LEVEL_NAV;
 
 const INITIAL_FILTERS: DiscoveryFilters = { ...DEFAULT_FILTERS, levels: ["Post Graduation"] };
 
